@@ -1,4 +1,4 @@
-<section class="mb-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 font-body dark:border-slate-700 dark:bg-slate-900" aria-label="Payment administration">
+<section data-tour="admin-booking-payment-admin" class="mb-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 font-body dark:border-slate-700 dark:bg-slate-900" aria-label="Payment administration">
     @foreach($paymentTransactions->where('kind','receipt')->where('allocated',false) as $unallocated)
         <form method="POST" action="{{ route('admin.bookings.payment-allocation', $booking->id) }}" class="space-y-3 rounded-xl border border-amber-300 p-4">@csrf
             <h3 class="font-bold">Review received payment: {{ $unallocated->source_reference }}</h3>

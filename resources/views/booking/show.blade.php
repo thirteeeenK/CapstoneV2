@@ -1,4 +1,5 @@
 <x-frontend.layout :title="'Booking ' . $booking->booking_code . ' — SunnyTrips'">
+    <x-tour name="traveler.booking" />
     @php
         $status = $booking->status;
         $paidOrDone = in_array($status, ['paid', 'completed'], true);
@@ -109,7 +110,7 @@
             @endif
 
             {{-- ============ HERO: THE ISLAND SCENE ============ --}}
-            <section class="relative overflow-hidden rounded-[2rem] shadow-xl shadow-slate-900/5 border border-sand-200/80 dark:border-slate-700/80 animate-fade-up"
+            <section data-tour="booking-status" class="relative overflow-hidden rounded-[2rem] shadow-xl shadow-slate-900/5 border border-sand-200/80 dark:border-slate-700/80 animate-fade-up"
                      style="{{ $t['vars'] }}">
 
                 {{-- Dusk seascape illustration --}}
@@ -230,7 +231,7 @@
                             </span>
                         </div>
                         <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 font-headline">
-                            {{ $status === 'paid' ? 'Your escape is confirmed' : 'A journey well traveled' }}
+                            {{ $status === 'paid' ? 'Your booking is confirmed' : 'A journey well traveled' }}
                         </h1>
                         <p class="text-sm sm:text-[15px] text-slate-800/80 mt-3 max-w-xl mx-auto font-medium leading-relaxed">
                             {{ $status === 'paid'
@@ -334,7 +335,7 @@
                         @endif
 
                         @if ($voucherAvailable ?? false)
-                            <a href="{{ route('booking.voucher', $booking->booking_code) }}" class="min-h-11 px-5 py-3 rounded-2xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition flex items-center gap-1.5 shadow-lg shadow-slate-900/20">
+                            <a data-tour="booking-voucher" href="{{ route('booking.voucher', $booking->booking_code) }}" class="min-h-11 px-5 py-3 rounded-2xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition flex items-center gap-1.5 shadow-lg shadow-slate-900/20">
                                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
                                 <span>Download {{ $voucherName }} (PDF)</span>
                             </a>
@@ -382,7 +383,7 @@
             @endif
 
             @if ($status === 'approved' && $booking->payment_plan_version !== 2)
-                <section class="mt-6 bg-white dark:bg-slate-900 rounded-[2rem] border border-sand-200/80 dark:border-slate-700/80 shadow-sm overflow-hidden">
+                <section data-tour="booking-payment" class="mt-6 bg-white dark:bg-slate-900 rounded-[2rem] border border-sand-200/80 dark:border-slate-700/80 shadow-sm overflow-hidden">
                     <div class="p-6 sm:p-8">
                         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
                             <div class="flex items-start gap-3">
@@ -406,60 +407,20 @@
                             </div>
                         </div>
 
-                        <div x-data="{ chosen: '', tried: false }">
-                            <form action="{{ route('booking.pay.process', $booking->booking_code) }}" method="POST"
-                                  @submit="if (!chosen) { tried = true; $event.preventDefault(); }">
-                                @csrf
-                                <p class="font-label text-[10px] uppercase font-bold tracking-[0.15em] text-slate-400 dark:text-slate-500 mb-3">Select a payment method</p>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    @if (!empty($gateways['paymongo']))
-                                        <label class="cursor-pointer rounded-2xl border-2 p-4 transition flex items-start gap-3"
-                                               :class="chosen === 'paymongo' ? 'border-ocean-500 bg-ocean-50 dark:bg-ocean-950 shadow-sm' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-ocean-400'">
-                                            <input type="radio" name="gateway" value="paymongo" x-model="chosen" @change="tried = false" class="mt-0.5 accent-ocean-600 cursor-pointer">
-                                            <span>
-                                                <span class="block text-sm font-extrabold text-slate-900 dark:text-slate-100">PayMongo QR Ph — {{ app(\App\Services\Payment\PaymentEnvironmentResolver::class)->isLive() ? 'Live' : 'Sandbox' }}</span>
-                                                <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Bank or wallet payment · automatically verified</span>
-                                            </span>
-                                        </label>
-                                    @endif
-                                    @if (!empty($gateways['card']))
-                                        <label class="cursor-pointer rounded-2xl border-2 p-4 transition flex items-start gap-3"
-                                               :class="chosen === 'card' ? 'border-sky-500 bg-sky-50/70 dark:bg-sky-950/60 shadow-sm' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-600'">
-                                            <input type="radio" name="gateway" value="card" x-model="chosen" @change="tried = false" class="mt-0.5 accent-sky-600 cursor-pointer">
-                                            <span>
-                                                <span class="flex items-center gap-1.5 text-sm font-extrabold text-slate-900 dark:text-slate-100"><span class="material-symbols-outlined text-[16px] text-sky-600">credit_card</span>Card</span>
-                                                <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Visa / Mastercard via Stripe</span>
-                                            </span>
-                                        </label>
-                                    @endif
-                                    @if (!empty($gateways['qrph']))
-                                        <label class="cursor-pointer rounded-2xl border-2 p-4 transition flex items-start gap-3"
-                                               :class="chosen === 'qrph' ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/60 shadow-sm' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-600'">
-                                            <input type="radio" name="gateway" value="qrph" x-model="chosen" @change="tried = false" class="mt-0.5 accent-emerald-600 cursor-pointer">
-                                            <span>
-                                                <span class="flex items-center gap-1.5 text-sm font-extrabold text-slate-900 dark:text-slate-100"><span class="material-symbols-outlined text-[16px] text-emerald-600">qr_code_2</span>QR Ph Sandbox</span>
-                                                <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Test authentication · no banking-app scan</span>
-                                            </span>
-                                        </label>
-                                    @endif
-                                    @if (!empty($gateways['gotyme']))
-                                    <label class="cursor-pointer rounded-2xl border-2 p-4 transition flex items-start gap-3"
-                                           :class="chosen === 'gotyme' ? 'border-sky-500 bg-sky-50/70 dark:bg-sky-950/60 shadow-sm' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-600'">
-                                        <input type="radio" name="gateway" value="gotyme" x-model="chosen" @change="tried = false" class="mt-0.5 accent-sky-600 cursor-pointer">
-                                        <span>
-                                            <span class="flex items-center gap-1.5 text-sm font-extrabold text-slate-900 dark:text-slate-100"><span class="material-symbols-outlined text-[16px] text-sky-600">account_balance_wallet</span>GoTyme QR</span>
-                                            <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Manual transfer · admin verified</span>
-                                        </span>
-                                    </label>
-                                    @endif
-                                </div>
-                                <p x-show="tried && !chosen" x-cloak style="display: none;" class="text-[11px] font-bold text-rose-600 mt-3 text-center">Please select a payment method before proceeding.</p>
-                                <button type="submit" class="mt-4 w-full px-6 py-3.5 rounded-2xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition flex items-center justify-center gap-1.5 shadow-lg shadow-slate-900/20 cursor-pointer">
-                                    <span class="material-symbols-outlined text-[16px]">lock</span>
-                                    <span>Proceed to Payment · ₱{{ number_format((float)$booking->net_amount, 2) }}</span>
-                                </button>
-                            </form>
-                        </div>
+                        <form action="{{ route('booking.pay.gotyme', $booking->booking_code) }}" method="POST">
+                            @csrf
+                            <div class="flex items-start gap-3 rounded-2xl border-2 border-sky-500 bg-sky-50/70 p-4 dark:bg-sky-950/60">
+                                <span class="material-symbols-outlined text-[20px] text-sky-600" aria-hidden="true">qr_code_2</span>
+                                <span>
+                                    <span class="block text-sm font-extrabold text-slate-900 dark:text-slate-100">GoTyme QR transfer</span>
+                                    <span class="mt-0.5 block text-[11px] text-slate-500 dark:text-slate-400">Scan, send, then submit your reference · verified by our staff</span>
+                                </span>
+                            </div>
+                            <button type="submit" class="mt-4 flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-2xl bg-slate-900 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-slate-900/20 transition hover:bg-slate-800">
+                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">lock</span>
+                                <span>Pay with GoTyme QR · ₱{{ number_format((float)$booking->net_amount, 2) }}</span>
+                            </button>
+                        </form>
 
                         <p class="text-[11px] text-center text-slate-400 dark:text-slate-500 font-medium mt-3">Payment can be retried from this page at any time before the deadline. No payment was taken yet.</p>
                     </div>
@@ -900,7 +861,7 @@
 
                 {{-- Cancellation request zone (pending/approved/paid → request; requested → withdraw; denied → info) --}}
                 @if ($canRequestCancellation ?? in_array($status, ['pending', 'approved'], true))
-                    <section class="bg-white dark:bg-slate-900 rounded-3xl border border-sand-200/80 dark:border-slate-700/80 shadow-xs p-6">
+                    <section data-tour="booking-cancel" class="bg-white dark:bg-slate-900 rounded-3xl border border-sand-200/80 dark:border-slate-700/80 shadow-xs p-6">
                         <div class="flex items-start gap-3 mb-4">
                             <div class="w-10 h-10 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 border border-rose-100 dark:border-rose-800 flex items-center justify-center shrink-0">
                                 <span class="material-symbols-outlined text-xl">event_busy</span>

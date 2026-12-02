@@ -187,7 +187,7 @@ class ReviewSeeder extends Seeder
             'tax_amount' => 0,
             'net_amount' => 0,
             'payment_status' => Booking::PAYMENT_PAID,
-            'payment_method' => 'Simulator',
+            'payment_method' => 'gotyme',
             'contact_name' => $user->name,
             'contact_email' => $user->email,
             'contact_phone' => '09171234567',

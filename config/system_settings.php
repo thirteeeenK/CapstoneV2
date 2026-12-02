@@ -9,6 +9,13 @@ return [
         'undated_balance_days' => 7,
         'service_cutoff_hours' => 24,
     ],
+    // Manual GoTyme transfer details shown to travelers. An empty qr_image_path
+    // falls back to the bundled public/images/qr_gotyme.jpg.
+    'gotyme' => [
+        'account_name' => env('GOTYME_ACCOUNT_NAME', 'SunnyTrips Travel Services'),
+        'account_number' => env('GOTYME_ACCOUNT_NUMBER', ''),
+        'qr_image_path' => '',
+    ],
     'business' => [
         'display_name' => env('APP_NAME', 'SunnyTrips'),
         'support_email' => 'sunnytrips01@gmail.com',

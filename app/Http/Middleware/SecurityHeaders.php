@@ -42,8 +42,6 @@ class SecurityHeaders
         ],
         'form-action' => [
             'https://accounts.google.com',
-            'https://checkout.stripe.com',
-            'https://*.paymongo.com',
         ],
     ];
 

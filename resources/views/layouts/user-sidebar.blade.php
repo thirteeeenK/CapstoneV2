@@ -72,14 +72,14 @@
             $navGroups = [
                 'Main Navigation' => [
                     ['route' => 'dashboard', 'icon' => 'space_dashboard', 'label' => 'Dashboard', 'href' => route('dashboard')],
-                    ['route' => 'trip-planner.*', 'icon' => 'route', 'label' => 'Trip Planner', 'href' => route('trip-planner.index')],
+                    ['route' => 'trip-planner.*', 'icon' => 'route', 'label' => 'Trip Planner', 'href' => route('trip-planner.index'), 'tour' => 'nav-planner'],
                     ['route' => 'lucky.*', 'icon' => 'casino', 'label' => "I'm Feeling Lucky", 'href' => route('lucky.index')],
-                    ['route' => 'cart.*', 'icon' => 'shopping_basket', 'label' => 'My Trip Basket', 'href' => route('cart.index'), 'drawer' => true],
-                    ['route' => 'booking.*', 'icon' => 'auto_stories', 'label' => 'My Bookings', 'href' => route('booking.index')],
+                    ['route' => 'cart.*', 'icon' => 'shopping_basket', 'label' => 'My Trip Basket', 'href' => route('cart.index'), 'drawer' => true, 'tour' => 'nav-basket'],
+                    ['route' => 'booking.*', 'icon' => 'auto_stories', 'label' => 'My Bookings', 'href' => route('booking.index'), 'tour' => 'nav-bookings'],
                     ['route' => 'reviews.*', 'icon' => 'reviews', 'label' => 'Guest Reviews', 'href' => route('reviews.index')],
                 ],
                 'Explore Catalog' => [
-                    ['route' => 'destinations.*', 'icon' => 'location_on', 'label' => 'Island Destinations', 'href' => route('destinations.index')],
+                    ['route' => 'destinations.*', 'icon' => 'location_on', 'label' => 'Island Destinations', 'href' => route('destinations.index'), 'tour' => 'nav-explore'],
                     ['route' => 'hotels.*', 'icon' => 'hotel', 'label' => 'Hotels & Sanctuaries', 'href' => route('hotels.index')],
                     ['route' => 'rooms.*', 'icon' => 'king_bed', 'label' => 'Rooms & Stays', 'href' => route('rooms.index')],
                     ['route' => 'activities.*', 'icon' => 'explore', 'label' => 'Activities & Tours', 'href' => route('activities.index')],
@@ -106,6 +106,7 @@
                                 $isCart = isset($item['drawer']) && $item['drawer'];
                             @endphp
                             <a href="{{ $item['href'] }}"
+                                @isset($item['tour']) data-tour="{{ $item['tour'] }}" @endisset
                                 @if($isCart) onclick="window.dispatchEvent(new CustomEvent('open-cart-drawer')); return false;" @endif
                                 class="flex items-center gap-3 w-full min-h-[42px] px-3 py-2 rounded-xl transition-all duration-200 group {{ $isActive ? 'bg-ocean-50 dark:bg-ocean-900/50 text-ocean-800 dark:text-ocean-100 font-bold border border-ocean-200 dark:border-ocean-800' : 'text-slate-700 dark:text-slate-300 hover:bg-sand-50 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white font-bold' }}">
                                 <span
@@ -129,6 +130,13 @@
                 <span class="font-label text-[11px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Appearance</span>
                 <x-frontend.theme-toggle />
             </div>
+            {{-- Replays the guided tour for pages that have one --}}
+            <button type="button" x-data="{ hasTour: false }" x-init="hasTour = !!document.querySelector('[data-tour-page]')" x-show="hasTour" x-cloak style="display: none;"
+                @click="window.SunnyTour?.start(document.querySelector('[data-tour-page]').dataset.tourPage)"
+                class="w-full flex items-center justify-center gap-2.5 px-3 py-2.5 min-h-11 rounded-xl text-xs font-bold text-ocean-700 dark:text-ocean-200 bg-ocean-50/80 dark:bg-ocean-950/50 hover:bg-ocean-100 dark:hover:bg-ocean-900 border border-ocean-200/80 dark:border-ocean-900/60 transition-all cursor-pointer">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tour</span>
+                <span>Take a tour of this page</span>
+            </button>
             {{-- Logout Form Button positioned at lower left --}}
             <form method="POST" action="{{ route('logout') }}">
                 @csrf

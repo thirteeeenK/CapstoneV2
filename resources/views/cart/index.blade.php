@@ -66,6 +66,7 @@
 @endphp
 
 <x-frontend.layout title="Trip Basket | SunnyTrips" :hide-chat-widget="true">
+    <x-tour name="traveler.basket" />
     <div x-data="cartPageManager({{ json_encode($initialItems) }}, {{ json_encode($groups) }})" class="min-h-screen bg-sand-50/70 dark:bg-slate-800/60 font-body">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 {{ Auth::check() ? 'pt-5 sm:pt-8 lg:pt-10' : 'pt-20 sm:pt-28' }} pb-24 lg:pb-16">
             @if(session('error'))
@@ -142,7 +143,7 @@
                 <div class="lg:col-span-2 space-y-4 sm:space-y-5">
 
                     {{-- Select All / Bulk Action Toolbar --}}
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-3.5 border border-sand-200 dark:border-slate-700 shadow-xs flex flex-wrap items-center justify-between gap-3 select-none">
+                    <div data-tour="basket-select" class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-3.5 border border-sand-200 dark:border-slate-700 shadow-xs flex flex-wrap items-center justify-between gap-3 select-none">
                         <label class="flex items-center gap-2.5 cursor-pointer">
                             <input type="checkbox"
                                    :checked="isAllSelected"
@@ -220,7 +221,7 @@
 
                 {{-- Right 1 Column: Summary Card --}}
                 <div class="lg:sticky lg:top-8">
-                    <div id="cart-summary" class="bg-white dark:bg-slate-900 rounded-2xl shadow-md shadow-ocean-900/5 p-5 sm:p-6 space-y-5 scroll-mt-24 lg:scroll-mt-8">
+                    <div id="cart-summary" data-tour="basket-summary" class="bg-white dark:bg-slate-900 rounded-2xl shadow-md shadow-ocean-900/5 p-5 sm:p-6 space-y-5 scroll-mt-24 lg:scroll-mt-8">
 
                         <h2 class="font-display text-lg font-bold text-ink-900">Booking Summary</h2>
 
@@ -254,7 +255,7 @@
                         </div>
                         <p x-show="luckySaving > 0" x-cloak class="-mt-2 text-[11px] text-ink-400 leading-relaxed">One Lucky discount per booking request, the same amount checkout applies. Guest-list adjustments are added at checkout.</p>
 
-                        <a href="{{ route('checkout.index') }}" @click.prevent="proceedToCheckout()"
+                        <a href="{{ route('checkout.index') }}" @click.prevent="proceedToCheckout()" data-tour="basket-checkout"
                            class="w-full py-3.5 rounded-full bg-ocean-600 hover:bg-ocean-500 text-white text-sm font-semibold shadow-sm shadow-ocean-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
                             <span>Proceed to Booking Checkout</span>
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

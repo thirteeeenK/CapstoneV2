@@ -13,23 +13,34 @@ class AdminSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Run the database seeds.
+     * Bootstrap the first admin account on a fresh install.
+     *
+     * EMAIL / ADMIN_PASSWORD are only used when no admin exists yet. After that,
+     * admins manage their own name, email, and password in Admin → Settings,
+     * so re-running seeders never recreates an admin whose email was changed.
      */
     public function run(): void
     {
+        if (AdminModel::query()->exists()) {
+            $this->command?->info('Skipped admin seed — an admin account already exists.');
+
+            return;
+        }
+
         $email = env('EMAIL');
         if (! $email) {
-            $this->command->warn('Skipped admin seed — EMAIL env var not set.');
+            $this->command?->warn('Skipped admin seed — EMAIL env var not set.');
 
             return;
         }
 
         $password = env('ADMIN_PASSWORD') ?: Str::random(16);
         if (! env('ADMIN_PASSWORD')) {
-            $this->command->info("Admin created with random password: {$password}");
+            $this->command?->info("Admin created with random password: {$password}");
         }
 
-        AdminModel::firstOrCreate(['email' => $email], [
+        AdminModel::create([
+            'email' => strtolower($email),
             'name' => 'Administrator',
             'password' => Hash::make($password),
         ]);

@@ -29,7 +29,7 @@ class SentimentEvalSeeder extends Seeder
      */
     public function run(GeminiService $gemini): void
     {
-        if (Review::whereHas('booking', fn($q) => $q->where('booking_code', 'like', 'SEV-%'))->exists()) {
+        if (Review::whereHas('booking', fn ($q) => $q->where('booking_code', 'like', 'SEV-%'))->exists()) {
             $this->command?->info('Sentiment eval reviews already exist — skipping SentimentEvalSeeder.');
 
             return;
@@ -140,7 +140,7 @@ class SentimentEvalSeeder extends Seeder
     protected function createCompletedBooking(User $user, array $target): Booking
     {
         $booking = Booking::create([
-            'booking_code' => 'SEV-' . strtoupper(Str::random(8)),
+            'booking_code' => 'SEV-'.strtoupper(Str::random(8)),
             'user_id' => $user->id,
             'status' => Booking::STATUS_COMPLETED,
             'total_amount' => 0,
@@ -148,7 +148,7 @@ class SentimentEvalSeeder extends Seeder
             'tax_amount' => 0,
             'net_amount' => 0,
             'payment_status' => Booking::PAYMENT_PAID,
-            'payment_method' => 'Simulator',
+            'payment_method' => 'gotyme',
             'contact_name' => $user->name,
             'contact_email' => $user->email,
             'contact_phone' => '09171234567',
@@ -166,7 +166,7 @@ class SentimentEvalSeeder extends Seeder
             'booking_id' => $booking->id,
             'item_type' => $itemType,
             'item_id' => $target['id'],
-            'item_title' => $target['type'] . ' #' . $target['id'] . ' eval stay',
+            'item_title' => $target['type'].' #'.$target['id'].' eval stay',
             'item_subtitle' => $itemType === 'room' ? '1 night stay' : 'Standard booking',
             'hotel_name' => null,
             'unit_price' => 0,

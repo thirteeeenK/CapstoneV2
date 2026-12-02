@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Concerns\ResolvesImages;
 use App\Models\AdminModel;
 use App\Models\SystemSetting;
 use Illuminate\Http\Request;
@@ -11,7 +12,11 @@ use Illuminate\Validation\ValidationException;
 
 class SystemSettingsService
 {
-    public const SECTIONS = ['business', 'accounts', 'payments', 'support', 'chatbot', 'notifications', 'lucky', 'marketing'];
+    use ResolvesImages;
+
+    public const SECTIONS = ['business', 'accounts', 'payments', 'gotyme', 'support', 'chatbot', 'notifications', 'lucky', 'marketing'];
+
+    public const DEFAULT_GOTYME_QR = 'images/qr_gotyme.jpg';
 
     /** @var Collection<string, SystemSetting>|null */
     private ?Collection $records = null;
@@ -42,6 +47,24 @@ class SystemSettingsService
 
         return $name.($channels !== '' ? ' at '.$channels : ' through the human-support chat')
             .($business['address'] !== '' ? '. Address: '.str_replace("\n", ', ', $business['address']) : '');
+    }
+
+    /**
+     * GoTyme transfer details for the traveler payment page.
+     *
+     * @return array{account_name: string, account_number: string, qr_image_url: string, has_custom_qr: bool}
+     */
+    public function goTymeDetails(): array
+    {
+        $goTyme = $this->section('gotyme');
+        $hasCustomQr = $goTyme['qr_image_path'] !== '';
+
+        return [
+            'account_name' => $goTyme['account_name'],
+            'account_number' => $goTyme['account_number'],
+            'qr_image_url' => $hasCustomQr ? self::resolveImg($goTyme['qr_image_path']) : asset(self::DEFAULT_GOTYME_QR),
+            'has_custom_qr' => $hasCustomQr,
+        ];
     }
 
     /** @return array<string, mixed> */

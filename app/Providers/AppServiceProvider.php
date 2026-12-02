@@ -139,11 +139,6 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(app(SystemSettingsService::class)->section('chatbot')['minute_limit'])->by('chat-guest:'.$key);
         });
 
-        // -- PAYMENT WEBHOOK (IP based; forged requests fail signature check) --
-        RateLimiter::for('webhook', function (Request $request) {
-            return Limit::perMinute(10)->by('webhook:'.$request->ip());
-        });
-
         // Railway proxy terminates TLS; trustProxies fixes request URLs,
         // this covers console/queued URLs too. Local dev unaffected.
         if (app()->environment('production')) {

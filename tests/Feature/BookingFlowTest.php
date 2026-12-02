@@ -13,6 +13,7 @@ use App\Notifications\BookingApproved;
 use App\Notifications\BookingExpired;
 use App\Notifications\BookingPaid;
 use App\Notifications\BookingRejected;
+use App\Services\Payment\GoTymePaymentService;
 use App\Services\RoomAvailabilityService;
 use Illuminate\Support\Facades\Notification;
 
@@ -262,8 +263,7 @@ it('expires approved bookings after the 48-hour window', function () {
     Notification::assertSentTo($this->user, BookingExpired::class);
 });
 
-it('marks a booking paid through the simulator', function () {
-    config()->set('services.payment.provider', 'simulator');
+it('marks a booking paid after staff verify its GoTyme transfer', function () {
     addRoomToCart($this->user, $this->room);
     $this->actingAs($this->user)->post(route('checkout.process'), [
         'contact_name' => 'Juan Dela Cruz',
@@ -275,11 +275,13 @@ it('marks a booking paid through the simulator', function () {
     $booking = Booking::first();
     $booking->status = 'approved';
     $booking->payment_deadline = now()->addHours(48);
-    $booking->gateway = 'simulator';
     $booking->save();
 
-    $this->actingAs($this->user)->post(route('booking.pay.simulator.confirm', $booking->booking_code))
-        ->assertRedirect(route('booking.show', $booking->booking_code));
+    $this->actingAs($this->user)->post(route('booking.pay.gotyme.submit', $booking->booking_code), [
+        'sender_ref' => 'GOTYME-FLOW-001', 'claimed_amount' => number_format((float) $booking->net_amount, 2, '.', ''),
+    ])->assertRedirect(route('booking.pay.gotyme.show', $booking->booking_code));
+    $payment = $booking->payments()->firstOrFail();
+    app(GoTymePaymentService::class)->verify($booking, $payment->id, (string) $booking->net_amount, settingsAdmin());
 
     $booking->refresh();
     expect($booking->status)->toBe('paid')
@@ -386,7 +388,7 @@ it('redirects unauthenticated visitors away from booking pages', function () {
 
     $this->get(route('booking.show', $booking->booking_code))
         ->assertRedirect(route('login'));
-    $this->post(route('booking.pay.simulator.confirm', $booking->booking_code))
+    $this->post(route('booking.pay.gotyme', $booking->booking_code))
         ->assertRedirect(route('login'));
     $this->post(route('booking.cancel', $booking->booking_code))
         ->assertRedirect(route('login'));
@@ -408,7 +410,7 @@ it('hides another user booking (IDOR) with a 404 for owner-only views', function
 
     $this->actingAs($attacker)->get(route('booking.show', $booking->booking_code))->assertNotFound();
     $this->actingAs($attacker)->post(route('booking.cancel', $booking->booking_code))->assertNotFound();
-    $this->actingAs($attacker)->post(route('booking.pay.simulator.confirm', $booking->booking_code))->assertNotFound();
+    $this->actingAs($attacker)->post(route('booking.pay.gotyme', $booking->booking_code))->assertNotFound();
 
     $booking->refresh();
     expect($booking->status)->toBe('pending');

@@ -113,40 +113,8 @@ return [
     ],
 
     'payment' => [
-        // Default resolution does not hide or replace explicitly selected methods.
-        'provider' => env('PAYMENT_PROVIDER', 'auto'),
+        // GoTyme manual transfer is the only method; its details live in Admin → Settings.
         'mode' => env('PAYMENT_MODE'),
-    ],
-
-    'stripe' => [
-        'test_secret_key' => env('STRIPE_TEST_SECRET_KEY'),
-        'test_webhook_secret' => env('STRIPE_TEST_WEBHOOK_SECRET'),
-        'live_secret_key' => env('STRIPE_LIVE_SECRET_KEY'),
-        'live_webhook_secret' => env('STRIPE_LIVE_WEBHOOK_SECRET'),
-        'secret_key' => env('STRIPE_SECRET_KEY'),
-        'publishable_key' => env('STRIPE_PUBLISHABLE_KEY'),
-        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
-    ],
-
-    'qrph' => [
-        'mode' => 'test',
-        'secret_key' => env('PAYMONGO_TEST_SECRET_KEY') ?: env('PAYMONGO_SECRET_KEY'),
-        'webhook_secret' => env('PAYMONGO_TEST_WEBHOOK_SECRET'),
-        'expiry_seconds' => 1800,
-    ],
-
-    'paymongo' => [
-        'mode' => 'live',
-        'secret_key' => env('PAYMONGO_LIVE_SECRET_KEY') ?: env('PAYMONGO_SECRET_KEY'),
-        'webhook_secret' => env('PAYMONGO_WEBHOOK_SECRET'),
-        'webhook_url' => env('PAYMONGO_WEBHOOK_URL'),
-        'expiry_seconds' => 1800,
-    ],
-
-    'gotyme' => [
-        'qr_image' => env('GOTYME_QR_IMAGE', 'images/qr_gotyme.jpg'),
-        'account_name' => env('GOTYME_ACCOUNT_NAME'),
-        'account_number' => env('GOTYME_ACCOUNT_NUMBER'),
     ],
 
     'openweather' => [

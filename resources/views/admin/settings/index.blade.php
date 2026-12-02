@@ -3,9 +3,10 @@
 @section('title', 'Settings | SunnyTrips Admin')
 
 @section('content')
+    <x-tour name="admin.settings" context="admin" />
     @php
-        $titles = ['business' => 'Business information', 'accounts' => 'Account deletion', 'payments' => 'Booking & payments', 'support' => 'Support availability', 'chatbot' => 'Guest chatbot limits', 'notifications' => 'Admin email notifications'];
-        $descriptions = ['business' => 'Contact details shown to travelers.', 'accounts' => 'Choose how new customer deletion requests are handled.', 'payments' => 'Set payment windows for new approvals. Existing bookings keep their agreed deadlines.', 'support' => 'Control when travelers can request a human agent.', 'chatbot' => 'Manage the message allowance for visitors who are not signed in.', 'notifications' => 'Choose which operational emails your team receives.'];
+        $titles = ['business' => 'Business information', 'accounts' => 'Account deletion', 'payments' => 'Booking & payments', 'gotyme' => 'GoTyme payment details', 'support' => 'Support availability', 'chatbot' => 'Guest chatbot limits', 'notifications' => 'Admin email notifications'];
+        $descriptions = ['business' => 'Contact details shown to travelers.', 'accounts' => 'Choose how new customer deletion requests are handled.', 'payments' => 'Set payment windows for new approvals. Existing bookings keep their agreed deadlines.', 'gotyme' => 'The QR code and account travelers pay to. GoTyme is the only payment method; staff verify each transfer.', 'support' => 'Control when travelers can request a human agent.', 'chatbot' => 'Manage the message allowance for visitors who are not signed in.', 'notifications' => 'Choose which operational emails your team receives.'];
     @endphp
     <div class="mx-auto max-w-5xl pb-12 font-body">
         <div class="mb-8">
@@ -28,6 +29,7 @@
             @foreach($titles as $key => $title)
                 <a href="#{{ $key }}" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:border-ocean-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ocean-600">{{ $title }}</a>
             @endforeach
+            <a href="#account" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:border-ocean-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ocean-600">My account</a>
             <a href="#security" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:border-ocean-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ocean-600">Security &amp; 2FA</a>
         </nav>
 
@@ -44,7 +46,7 @@
                             <h2 id="{{ $section }}-title" class="font-headline text-lg font-bold text-ink-900">{{ $title }}</h2>
                             <p class="mt-2 text-sm leading-relaxed text-slate-500">{{ $descriptions[$section] }}</p>
                         </div>
-                        <form method="POST" action="{{ route('admin.settings.update', $section) }}" class="min-w-0 space-y-5 lg:col-span-2">
+                        <form method="POST" action="{{ route('admin.settings.update', $section) }}" @if($section === 'gotyme') enctype="multipart/form-data" @endif class="min-w-0 space-y-5 lg:col-span-2">
                             @csrf
                             @method('PATCH')
                             <input type="hidden" name="section" value="{{ $section }}">
@@ -80,6 +82,40 @@
                                     </div>
                                 @endforeach
                                 <p class="text-xs leading-relaxed text-slate-500">New hotel arrivals must be at least two Philippine calendar days ahead. Dated bookings submitted within the deposit threshold, including exactly that many days ahead, require full payment. Initial payment is due within the submission window and before check-in; short-notice stays have a shorter window. Hotel check-in time is used when available, with 9 AM as the date-only fallback. Undated activities retain the balance window after approval. Existing approved terms are preserved; QR expiry does not extend a deadline.</p>
+                            @elseif($section === 'gotyme')
+                                <div class="grid gap-5 sm:grid-cols-[auto_1fr]" x-data="{ preview: null, removeQr: false }">
+                                    <div class="flex flex-col items-center gap-2">
+                                        <img src="{{ $goTyme['qr_image_url'] }}" x-show="!removeQr && !preview" alt="Current GoTyme QR code" width="176" height="176" class="h-44 w-44 rounded-xl border border-slate-200 bg-white object-contain p-2">
+                                        <img src="{{ asset(\App\Services\SystemSettingsService::DEFAULT_GOTYME_QR) }}" x-show="removeQr && !preview" x-cloak style="display: none;" alt="Default GoTyme QR code" width="176" height="176" class="h-44 w-44 rounded-xl border border-dashed border-slate-300 bg-white object-contain p-2">
+                                        <img :src="preview" x-show="preview" x-cloak style="display: none;" alt="New GoTyme QR code preview" width="176" height="176" class="h-44 w-44 rounded-xl border border-ocean-300 bg-white object-contain p-2">
+                                        <p class="text-xs text-slate-500" x-text="preview ? 'New QR (not saved yet)' : (removeQr ? 'Default QR' : '{{ $goTyme['has_custom_qr'] ? 'Uploaded QR' : 'Default QR' }}')">{{ $goTyme['has_custom_qr'] ? 'Uploaded QR' : 'Default QR' }}</p>
+                                    </div>
+                                    <div class="min-w-0 space-y-4">
+                                        @foreach(['account_name' => ['Account name', 120], 'account_number' => ['Account number', 40]] as $key => [$label, $maximum])
+                                            <div>
+                                                <x-input-label :for="'gotyme-'.$key" :value="$label" />
+                                                <x-text-input :id="'gotyme-'.$key" type="text" name="values[{{ $key }}]" :value="$values[$key] ?? ''" :maxlength="$maximum" required class="mt-1 block w-full" aria-describedby="gotyme-{{ $key }}-error" :aria-invalid="$errors->has('values.'.$key) ? 'true' : 'false'" />
+                                                <x-input-error :id="'gotyme-'.$key.'-error'" :messages="$errors->get('values.'.$key)" class="mt-1" />
+                                            </div>
+                                        @endforeach
+                                        <div>
+                                            <x-input-label for="gotyme-qr" value="Replace QR code image" />
+                                            <input id="gotyme-qr" type="file" name="qr_image_file" accept="image/jpeg,image/png,image/webp"
+                                                   @change="const file = $event.target.files[0]; preview = file ? URL.createObjectURL(file) : null"
+                                                   aria-describedby="gotyme-qr-hint gotyme-qr-error"
+                                                   class="mt-1 block w-full text-sm text-slate-600 file:mr-3 file:min-h-11 file:rounded-lg file:border-0 file:bg-ocean-50 file:px-4 file:text-sm file:font-bold file:text-ocean-700 hover:file:bg-ocean-100">
+                                            <p id="gotyme-qr-hint" class="mt-1 text-xs text-slate-500">JPG, PNG, or WebP up to 2 MB. Leave empty to keep the current QR.</p>
+                                            <x-input-error id="gotyme-qr-error" :messages="$errors->get('qr_image_file')" class="mt-1" />
+                                        </div>
+                                        @if($goTyme['has_custom_qr'])
+                                            <label class="flex min-h-11 items-center gap-3 text-sm">
+                                                <input type="checkbox" name="remove_qr_image" value="1" x-model="removeQr" class="rounded border-slate-300 text-ocean-600 focus:ring-ocean-500">
+                                                Remove the uploaded QR and use the default
+                                            </label>
+                                        @endif
+                                    </div>
+                                </div>
+                                <p class="text-xs leading-relaxed text-slate-500">Changes apply immediately to every booking awaiting GoTyme payment. Check the account number against the QR before saving.</p>
                             @elseif($section === 'accounts')
 
                                 <fieldset class="space-y-3">
@@ -141,10 +177,55 @@
                     </div>
                 </section>
             @endforeach
+            <section id="account" aria-labelledby="account-title" class="scroll-mt-24 border-b border-slate-200 p-5 sm:p-8">
+                <div class="grid gap-6 lg:grid-cols-3">
+                    <div>
+                        <p aria-hidden="true" class="mb-2 font-label text-xs font-bold text-ocean-600">{{ str_pad((string) (count($titles) + 1), 2, '0', STR_PAD_LEFT) }}</p>
+                        <h2 id="account-title" class="font-headline text-lg font-bold text-ink-900">My account</h2>
+                        <p class="mt-2 text-sm leading-relaxed text-slate-500">Your admin name, sign-in email, and password. Confirm with your current password to save.</p>
+                    </div>
+                    <form method="POST" action="{{ route('admin.settings.account.update') }}" class="min-w-0 space-y-5 lg:col-span-2">
+                        @csrf
+                        @method('PATCH')
+                        @if($errors->account->any())
+                            <div role="alert" class="rounded-xl border border-coral-200 bg-coral-50 p-4 text-sm text-coral-700">
+                                <p class="font-bold">Your account was not updated.</p>
+                                <ul class="mt-2 list-inside list-disc">
+                                    @foreach($errors->account->all() as $error)<li>{{ $error }}</li>@endforeach
+                                </ul>
+                            </div>
+                        @endif
+                        @foreach(['name' => ['Name', 'text', 120, 'name'], 'email' => ['Sign-in email', 'email', 254, 'email']] as $key => [$label, $type, $maximum, $autocomplete])
+                            <div>
+                                <x-input-label :for="'account-'.$key" :value="$label" />
+                                <x-text-input :id="'account-'.$key" :type="$type" :name="$key" :value="old($key, $account->{$key})" :maxlength="$maximum" :autocomplete="$autocomplete" required class="mt-1 block w-full" aria-describedby="account-{{ $key }}-error" :aria-invalid="$errors->account->has($key) ? 'true' : 'false'" />
+                                <x-input-error :id="'account-'.$key.'-error'" :messages="$errors->account->get($key)" class="mt-1" />
+                            </div>
+                        @endforeach
+                        <fieldset class="space-y-4 rounded-xl border border-slate-200 p-4">
+                            <legend class="px-1 text-sm font-semibold text-slate-800">Change password (optional)</legend>
+                            @foreach(['password' => 'New password', 'password_confirmation' => 'Confirm new password'] as $key => $label)
+                                <div>
+                                    <x-input-label :for="'account-'.$key" :value="$label" />
+                                    <x-text-input :id="'account-'.$key" type="password" :name="$key" autocomplete="new-password" class="mt-1 block w-full" aria-describedby="account-{{ $key }}-error" :aria-invalid="$errors->account->has($key) ? 'true' : 'false'" />
+                                    <x-input-error :id="'account-'.$key.'-error'" :messages="$errors->account->get($key)" class="mt-1" />
+                                </div>
+                            @endforeach
+                            <p class="text-xs text-slate-500">Leave both fields empty to keep your current password.</p>
+                        </fieldset>
+                        <div>
+                            <x-input-label for="account-current_password" value="Current password" />
+                            <x-text-input id="account-current_password" type="password" name="current_password" autocomplete="current-password" required class="mt-1 block w-full" aria-describedby="account-current_password-error" :aria-invalid="$errors->account->has('current_password') ? 'true' : 'false'" />
+                            <x-input-error id="account-current_password-error" :messages="$errors->account->get('current_password')" class="mt-1" />
+                        </div>
+                        <div class="border-t border-slate-100 pt-5"><button type="submit" class="min-h-[44px] rounded-lg bg-ocean-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-ocean-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean-600">Save my account</button></div>
+                    </form>
+                </div>
+            </section>
             <section id="security" aria-labelledby="security-title" class="scroll-mt-24 p-5 sm:p-8">
                 <div class="grid gap-6 lg:grid-cols-3">
                     <div>
-                        <p aria-hidden="true" class="mb-2 font-label text-xs font-bold text-ocean-600">07</p>
+                        <p aria-hidden="true" class="mb-2 font-label text-xs font-bold text-ocean-600">{{ str_pad((string) (count($titles) + 2), 2, '0', STR_PAD_LEFT) }}</p>
                         <h2 id="security-title" class="font-headline text-lg font-bold text-ink-900">Security &amp; 2FA</h2>
                         <p class="mt-2 text-sm leading-relaxed text-slate-500">Manage two-factor authentication and recovery codes for your own admin account.</p>
                     </div>

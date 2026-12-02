@@ -3,6 +3,7 @@
 @section('title', 'Review Analytics | SunnyTrips Admin')
 
 @section('content')
+    <x-tour name="admin.reviews" context="admin" />
     @php
         $sentimentMeta = [
             'positive' => ['label' => 'Positive', 'icon' => 'sentiment_satisfied', 'bar' => 'bg-emerald-500'],
@@ -148,7 +149,7 @@
             </header>
 
             {{-- Filter bar --}}
-            <div class="px-6 py-3 border-b border-slate-100 bg-slate-50/60 space-y-2.5">
+            <div data-tour="admin-reviews-filters" class="px-6 py-3 border-b border-slate-100 bg-slate-50/60 space-y-2.5">
                 {{-- Row 1: Star + Sentiment + Featured --}}
                 <div class="flex flex-wrap items-center gap-4">
                     <div class="flex items-center gap-1.5">
@@ -253,6 +254,46 @@
                 </div>
             </div>
 
+            {{-- Bulk actions for the checked reviews --}}
+            <form method="POST" action="{{ route('admin.reviews.bulk') }}" data-tour="admin-reviews-bulk"
+                x-show="selected.length" x-cloak style="display: none;"
+                class="px-6 py-3 border-b border-ocean-100 bg-ocean-50/70 flex flex-wrap items-center gap-2"
+                aria-label="Bulk review actions">
+                @csrf
+                <template x-for="id in selected" :key="id">
+                    <input type="hidden" name="ids[]" :value="id">
+                </template>
+                <p class="mr-2 font-label text-xs font-bold text-ocean-800" role="status" aria-live="polite">
+                    <span x-text="selected.length"></span> selected
+                </p>
+                <button type="submit" name="action" value="publish"
+                    class="min-h-11 px-3 rounded-lg text-[11px] font-bold border bg-ocean-50 text-ocean-700 border-ocean-200 hover:bg-ocean-100 transition cursor-pointer">
+                    Publish
+                </button>
+                <button type="submit" name="action" value="hide"
+                    class="min-h-11 px-3 rounded-lg text-[11px] font-bold border bg-white text-slate-600 border-slate-200 hover:bg-slate-100 transition cursor-pointer">
+                    Hide
+                </button>
+                <button type="submit" name="action" value="feature"
+                    class="inline-flex items-center gap-1 min-h-11 px-3 rounded-lg text-[11px] font-bold border bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100 transition cursor-pointer">
+                    <span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                    Feature
+                </button>
+                <button type="submit" name="action" value="unfeature"
+                    class="min-h-11 px-3 rounded-lg text-[11px] font-bold border bg-white text-slate-600 border-slate-200 hover:bg-slate-100 transition cursor-pointer">
+                    Unfeature
+                </button>
+                <button type="submit" name="action" value="delete"
+                    @click="if (!confirm(`Delete ${selected.length} selected review${selected.length === 1 ? '' : 's'} permanently? This cannot be undone.`)) $event.preventDefault()"
+                    class="min-h-11 px-3 rounded-lg text-[11px] font-bold border bg-rose-50 text-rose-600 border-rose-100 hover:bg-rose-100 transition cursor-pointer">
+                    Delete
+                </button>
+                <button type="button" @click="clearSelection()"
+                    class="ml-auto min-h-11 px-3 rounded-lg text-[11px] font-bold text-slate-500 hover:text-slate-800 hover:bg-white transition cursor-pointer">
+                    Clear selection
+                </button>
+            </form>
+
             <div id="reviews-table" class="relative">
                 <div x-show="loading" class="absolute inset-0 bg-white/70 backdrop-blur-xs flex items-center justify-center z-10" style="display: none;">
                     <div class="flex items-center gap-2 px-4 py-2 rounded-xl bg-white shadow-md border border-slate-200 text-xs font-bold text-slate-700">
@@ -284,6 +325,29 @@
                 totalReviews: {{ $reviews->total() }},
                 loading: false,
                 navigating: false,
+                selected: [],
+                pageIds: [],
+
+                get allOnPageSelected() {
+                    return this.pageIds.length > 0 && this.pageIds.every(id => this.selected.includes(id));
+                },
+
+                get someOnPageSelected() {
+                    return this.selected.length > 0 && !this.allOnPageSelected;
+                },
+
+                toggleAllOnPage(on) {
+                    this.selected = on ? [...this.pageIds] : [];
+                },
+
+                clearSelection() {
+                    this.selected = [];
+                },
+
+                refreshPageIds() {
+                    this.pageIds = Array.from(document.querySelectorAll('#reviews-table [data-review-checkbox]'))
+                        .map(input => Number(input.value));
+                },
 
                 get filteredHotels() {
                     if (!this.destinationId) return this.allHotels;
@@ -341,6 +405,8 @@
                 },
 
                 async applyFilter(url = null) {
+                    // Never carry a selection onto rows the admin can no longer see.
+                    this.clearSelection();
                     this.loading = true;
                     try {
                         let target = url;
@@ -361,6 +427,7 @@
                         if (container) {
                             container.innerHTML = html;
                         }
+                        this.$nextTick(() => this.refreshPageIds());
 
                         // Update total count from data attribute
                         const tableDiv = document.querySelector('#reviews-table .overflow-x-auto');
@@ -381,6 +448,7 @@
                 },
 
                 init() {
+                    this.$nextTick(() => this.refreshPageIds());
                     window.addEventListener('popstate', () => {
                         const params = new URLSearchParams(window.location.search);
                         this.star = params.get('star') || '';

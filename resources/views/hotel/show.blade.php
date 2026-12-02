@@ -1,4 +1,5 @@
 <x-frontend.layout :title="$hotel->hotel_name . ' — SunnyTrips'">
+    <x-tour name="traveler.hotel" />
 
     {{-- Admin Preview Banner --}}
     @if ($isAdminPreview)
@@ -288,14 +289,14 @@
                                 </div>
 
                                 {{-- Date Range Picker Component --}}
-                                <div class="pt-2" @date-range-changed.stop="roomCheckIn = $event.detail.checkIn; roomCheckOut = $event.detail.checkOut; roomAvailable = $event.detail.available; roomChecking = !!$event.detail.checking">
+                                <div class="pt-2" data-tour="hotel-dates" @date-range-changed.stop="roomCheckIn = $event.detail.checkIn; roomCheckOut = $event.detail.checkOut; roomAvailable = $event.detail.available; roomChecking = !!$event.detail.checking">
                                     <template x-for="n in [pickerEpoch]" :key="'sidebar-drp-' + n">
                                         <x-frontend.date-range-picker :dynamic-room-id="'selectedRoom?.id'" :dynamic-base-price="'selectedRoom?.base_price || 0'" />
                                     </template>
                                 </div>
 
                                 {{-- Action Button --}}
-                                <button type="button" 
+                                <button type="button" data-tour="hotel-add-to-trip"
                                     @click="if (!roomCheckIn || !roomCheckOut) { alert('Please select your stay check-in and check-out dates first!'); return; } window.addToCart('room', selectedRoom.id, { check_in_date: roomCheckIn, check_out_date: roomCheckOut, selected_pax: selectedPax })"
                                     :disabled="roomChecking || !roomAvailable || !roomCheckIn || !roomCheckOut"
                                     :class="(roomChecking || !roomAvailable || !roomCheckIn || !roomCheckOut) ? 'opacity-50 cursor-not-allowed bg-slate-400' : 'bg-gradient-to-r from-sky-600 to-sky-700 hover:from-sky-500 hover:to-sky-600 shadow-md shadow-sky-600/20 hover:shadow-lg cursor-pointer'"

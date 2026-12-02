@@ -7,7 +7,7 @@
     x-transition:leave-end="opacity-0 scale-90 translate-y-2"
     class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-3" x-trap="open">
     {{-- Floating bubble button --}}
-    <button @click="toggle()"
+    <button @click="toggle()" data-tour="chat-bubble"
         class="relative w-14 h-14 rounded-full flex items-center justify-center transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ocean-400 focus:ring-offset-2 hover:scale-105 active:scale-95 cursor-pointer"
         :class="open ? 'rotate-90 scale-95 bg-slate-900 text-white shadow-xl shadow-slate-900/30' : 'bg-transparent'"
         aria-label="Chat with SunnyTrips AI">

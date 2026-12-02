@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Models\Booking;
-use App\Models\BookingPaymentRequest;
 use App\Models\BookingPaymentTransaction;
 use App\Notifications\BookingNotification;
 use App\Notifications\BookingPaymentDue;
 use App\Notifications\BookingPaymentReceived;
 use App\Services\AdminNotificationService;
 use App\Services\BookingExpiryService;
-use App\Services\Payment\InstallmentPaymentService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -21,21 +19,11 @@ class ProcessBookingPayments extends Command
 {
     protected $signature = 'payments:process {--limit=100}';
 
-    protected $description = 'Reconcile installment requests, process deadlines, and deliver durable payment notices';
+    protected $description = 'Process installment deadlines and deliver durable payment notices';
 
-    public function handle(InstallmentPaymentService $payments, BookingExpiryService $expiry): int
+    public function handle(BookingExpiryService $expiry): int
     {
         $limit = max(1, min(500, (int) $this->option('limit')));
-        BookingPaymentRequest::whereIn('status', ['creating', 'pending', 'processing'])->where('gateway', 'stripe')
-            ->orderBy('updated_at')->limit($limit)->get()->each(function ($request) use ($payments): void {
-                try {
-                    $payments->check($request);
-                } catch (\Throwable $exception) {
-                    Log::warning('Installment reconciliation needs retry.', ['request_id' => $request->id, 'exception_type' => $exception::class]);
-                } finally {
-                    $request->touch();
-                }
-            });
         Booking::where('payment_plan_version', 2)->where('status', 'approved')
             ->orderBy('id')->chunkById(100, function ($bookings) use ($expiry): void {
                 foreach ($bookings as $booking) {

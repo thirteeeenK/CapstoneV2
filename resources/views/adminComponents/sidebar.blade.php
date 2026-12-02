@@ -54,7 +54,7 @@
     @endphp
 
     {{-- Navigation Links --}}
-    <nav class="flex-1 overflow-y-auto overscroll-contain px-3 space-y-6">
+    <nav data-tour="admin-sidebar" class="flex-1 overflow-y-auto overscroll-contain px-3 space-y-6">
         @foreach ($navGroups as $groupLabel => $items)
             <div>
                 <h2 class="font-label px-3 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-2">

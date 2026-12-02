@@ -5,7 +5,6 @@ use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\BookingPaymentRequest;
 use App\Models\BookingPaymentTransaction;
-use App\Models\QrphPaymentAttempt;
 use App\Notifications\BookingPaymentDue;
 use App\Notifications\BookingPaymentReceived;
 use App\Services\BookingExpiryService;
@@ -25,15 +24,7 @@ use Symfony\Component\Process\Process;
 beforeEach(function () {
     Notification::fake();
     Http::preventStrayRequests();
-    config([
-        'system_settings.payments.installments_enabled' => true,
-        'services.paymongo.secret_key' => 'sk_live_installment_fixture',
-        'services.paymongo.webhook_secret' => 'live_installment_signing',
-        'services.qrph.secret_key' => 'sk_test_installment_fixture',
-        'services.qrph.webhook_secret' => 'test_installment_signing',
-        'services.stripe.secret_key' => 'sk_test_stripe_fixture',
-        'services.stripe.webhook_secret' => 'stripe_installment_signing',
-    ]);
+    config(['system_settings.payments.installments_enabled' => true]);
 });
 
 function installmentBooking(string $amount = '10000.00', int $arrivalDays = 30): Booking
@@ -51,52 +42,28 @@ function installmentBooking(string $amount = '10000.00', int $arrivalDays = 30):
     return $booking->fresh();
 }
 
-function installmentHttpFake(): void
+/** Submit a GoTyme transfer for the open collection and have staff verify it. */
+function verifyInstallmentTransfer(Booking $booking, string $reference, string $amount): void
 {
-    Http::fake(function ($request) {
-        $attempt = QrphPaymentAttempt::latest('id')->firstOrFail();
-        if (str_ends_with($request->url(), '/payment_methods')) {
-            return Http::response(['data' => ['id' => 'pm_installment'.$attempt->id, 'attributes' => ['type' => 'qrph']]]);
-        }
-        $data = paymongoIntentFixture($attempt, str_ends_with($request->url(), '/payment_intents') ? 'awaiting_payment_method' : 'awaiting_next_action');
-        $data['data']['id'] = $attempt->intent_id ?: 'pi_installment'.$attempt->id;
-
-        return Http::response($data);
-    });
+    $payment = app(GoTymePaymentService::class)->submit($booking->fresh(), $reference, $amount);
+    app(GoTymePaymentService::class)->verify($booking->fresh(), $payment->id, $amount, settingsAdmin());
 }
 
-function confirmInstallmentQr(QrphPaymentAttempt $attempt, string $eventId): array
-{
-    [$body] = paymongoWebhookFixture($attempt, 'payment.paid', $eventId);
-    $payload = json_decode($body, true);
-    $payload['data']['attributes']['data']['id'] = 'pay_installment'.$attempt->id;
-    $body = json_encode($payload, JSON_THROW_ON_ERROR);
-    $t = now()->timestamp;
-    $field = $attempt->livemode ? 'li' : 'te';
-    $secret = config('services.'.($attempt->livemode ? 'paymongo' : 'qrph').'.webhook_secret');
-
-    return [$body, ['CONTENT_TYPE' => 'application/json', 'HTTP_PAYMONGO_SIGNATURE' => 't='.$t.','.$field.'='.hash_hmac('sha256', $t.'.'.$body, $secret)]];
-}
-
-test('a deposit and separate balance create two intents and credit the booking exactly once', function () {
+test('a deposit and separate balance create two collections and credit the booking exactly once', function () {
     $booking = installmentBooking();
-    installmentHttpFake();
-    $this->actingAs($booking->user)->post(route('booking.installment.store', $booking->booking_code), ['purpose' => 'deposit', 'gateway' => 'paymongo'])->assertRedirect();
-    $first = QrphPaymentAttempt::firstOrFail();
+    $this->actingAs($booking->user)->post(route('booking.installment.store', $booking->booking_code), ['purpose' => 'deposit', 'gateway' => 'gotyme'])
+        ->assertRedirect(route('booking.pay.gotyme.show', $booking->booking_code));
+    $first = BookingPaymentRequest::firstOrFail();
     expect($first->amount)->toBe(500000);
-    [$body, $headers] = confirmInstallmentQr($first, 'evt_installment1');
-    $this->call('POST', '/webhook/payment/paymongo', [], [], [], $headers, $body)->assertOk();
-    $this->call('POST', '/webhook/payment/paymongo', [], [], [], $headers, $body)->assertOk();
+    verifyInstallmentTransfer($booking, 'GT-DEPOSIT-001', '5000.00');
     expect($booking->fresh())->status->toBe('approved')->payment_status->toBe('partial')->deposit_secured_at->not->toBeNull()->paid_at->toBeNull();
     $this->get(route('booking.show', $booking->booking_code))->assertOk()->assertSee('Reserved · Partially paid')->assertSee('5,000.00');
     $this->travel(3)->days();
     expect(app(BookingExpiryService::class)->expireIfDue($booking->fresh()))->toBeFalse();
-    $this->post(route('booking.installment.store', $booking->booking_code), ['purpose' => 'balance', 'gateway' => 'paymongo'])->assertRedirect();
-    $second = QrphPaymentAttempt::latest('id')->firstOrFail();
+    $this->post(route('booking.installment.store', $booking->booking_code), ['purpose' => 'balance', 'gateway' => 'gotyme'])->assertRedirect();
+    $second = BookingPaymentRequest::latest('id')->firstOrFail();
     expect($second->id)->not->toBe($first->id);
-    expect($second->intent_id)->not->toBe($first->intent_id);
-    [$body, $headers] = confirmInstallmentQr($second, 'evt_installment2');
-    $this->call('POST', '/webhook/payment/paymongo', [], [], [], $headers, $body)->assertOk();
+    verifyInstallmentTransfer($booking, 'GT-BALANCE-001', '5000.00');
     expect($booking->fresh())->status->toBe('paid')->payment_status->toBe('paid')->paid_at->not->toBeNull();
     expect(BookingPaymentTransaction::count())->toBe(2);
     expect(app(BookingPaymentAccountingService::class)->summary($booking->fresh()))->toMatchArray(['verified_cents' => 1000000, 'remaining_cents' => 0]);
@@ -104,31 +71,30 @@ test('a deposit and separate balance create two intents and credit the booking e
 
 test('full payment charges the whole amount while a forged browser amount is ignored', function () {
     $booking = installmentBooking();
-    installmentHttpFake();
-    $this->actingAs($booking->user)->post(route('booking.installment.store', $booking->booking_code), ['purpose' => 'full', 'gateway' => 'paymongo', 'amount' => 1])->assertRedirect();
-    expect(QrphPaymentAttempt::firstOrFail()->amount)->toBe(1000000);
+    $this->actingAs($booking->user)->post(route('booking.installment.store', $booking->booking_code), ['purpose' => 'full', 'gateway' => 'gotyme', 'amount' => 1])->assertRedirect();
+    expect(BookingPaymentRequest::firstOrFail()->amount)->toBe(1000000);
 });
 
 test('policy handles odd centavos and near-term full payment eligibility', function () {
     expect(installmentBooking('1000.01')->deposit_required_cents)->toBe(50001);
     $near = installmentBooking('10000.00', 3);
     expect($near->payment_policy['deposit_eligible'])->toBeFalse();
-    expect(fn () => app(InstallmentPaymentService::class)->prepare($near, 'deposit', 'paymongo'))->toThrow(PaymentGatewayException::class);
+    expect(fn () => app(InstallmentPaymentService::class)->prepare($near, 'deposit', 'gotyme'))->toThrow(PaymentGatewayException::class);
     expect(installmentBooking('1.99')->payment_policy['deposit_eligible'])->toBeFalse();
 });
 
 test('another tab cannot open a conflicting amount or payment method', function () {
     $booking = installmentBooking();
     $service = app(InstallmentPaymentService::class);
-    $first = $service->prepare($booking, 'deposit', 'paymongo');
-    expect($service->prepare($booking, 'deposit', 'paymongo')->id)->toBe($first->id);
-    expect(fn () => $service->prepare($booking, 'full', 'stripe'))->toThrow(PaymentGatewayException::class);
+    $first = $service->prepare($booking, 'deposit', 'gotyme');
+    expect($service->prepare($booking, 'deposit', 'gotyme')->id)->toBe($first->id);
+    expect(fn () => $service->prepare($booking, 'full', 'gotyme'))->toThrow(PaymentGatewayException::class);
     expect(BookingPaymentRequest::count())->toBe(1);
 });
 
 test('database uniqueness prevents a second unresolved collection', function () {
     $booking = installmentBooking();
-    $first = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'paymongo');
+    $first = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'gotyme');
     expect(fn () => DB::transaction(fn () => BookingPaymentRequest::create(array_merge($first->getAttributes(), ['id' => null, 'uuid' => (string) Str::uuid()]))))->toThrow(QueryException::class);
 });
 
@@ -140,16 +106,16 @@ test('sandbox receipts cannot secure a live reservation', function () {
     expect(BookingPaymentTransaction::count())->toBe(0);
 });
 
-test('manual submissions count only after staff verify them and may be followed by another gateway', function () {
+test('manual submissions count only after staff verify them and may be followed by a balance request', function () {
     $booking = installmentBooking();
     $collection = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'gotyme');
     app(InstallmentPaymentService::class)->start($collection);
     $payment = app(GoTymePaymentService::class)->submit($booking, 'GT-DEPOSIT-1', '5000.00');
     expect(app(BookingPaymentAccountingService::class)->summary($booking)['verified_cents'])->toBe(0);
-    expect(fn () => app(InstallmentPaymentService::class)->prepare($booking, 'full', 'paymongo'))->toThrow(PaymentGatewayException::class);
+    expect(fn () => app(InstallmentPaymentService::class)->prepare($booking, 'full', 'gotyme'))->toThrow(PaymentGatewayException::class);
     app(GoTymePaymentService::class)->verify($booking, $payment->id, '5000.00', settingsAdmin());
     expect($booking->fresh()->deposit_secured_at)->not->toBeNull();
-    $balance = app(InstallmentPaymentService::class)->prepare($booking->fresh(), 'balance', 'paymongo');
+    $balance = app(InstallmentPaymentService::class)->prepare($booking->fresh(), 'balance', 'gotyme');
     expect($balance->amount)->toBe(500000);
 });
 
@@ -165,22 +131,18 @@ test('a below-threshold verified transfer does not secure a reservation or get s
     expect($booking->fresh()->balance_overdue_at)->not->toBeNull();
 });
 
-test('different webhook events for one payment cannot credit twice', function () {
+test('the same receipt reference cannot credit twice', function () {
     $booking = installmentBooking();
-    installmentHttpFake();
-    $collection = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'paymongo');
-    app(InstallmentPaymentService::class)->start($collection);
-    $attempt = QrphPaymentAttempt::firstOrFail();
-    foreach (['evt_receipt_a', 'evt_receipt_b'] as $id) {
-        [$body,$headers] = confirmInstallmentQr($attempt, $id);
-        $this->call('POST', '/webhook/payment/paymongo', [], [], [], $headers, $body)->assertOk();
+    $collection = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'gotyme');
+    foreach ([1, 2] as $attempt) {
+        app(BookingPaymentAccountingService::class)->receipt($collection->fresh(), 'manual-duplicate', 500000);
     }
     expect(BookingPaymentTransaction::count())->toBe(1);
 });
 
 test('cancelled bookings retain incoming money for review without reopening inventory', function () {
     $booking = installmentBooking();
-    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'paymongo');
+    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'gotyme');
     $booking->update(['status' => 'cancelled']);
     $receipt = app(BookingPaymentAccountingService::class)->receipt($request, 'pay_late', 500000);
     expect($receipt->allocated)->toBeFalse();
@@ -190,7 +152,7 @@ test('cancelled bookings retain incoming money for review without reopening inve
 
 test('a receipt during a cancellation review is held for review and denial reopens payment', function () {
     $booking = installmentBooking();
-    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'paymongo');
+    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'gotyme');
     $booking->update(['status' => 'cancellation_requested', 'cancellation_requested_from' => 'approved', 'cancellation_requested_at' => now(), 'cancellation_request_reason' => 'Our travel dates changed unexpectedly.']);
 
     $receipt = app(BookingPaymentAccountingService::class)->receipt($request, 'pay_during_review', 500000);
@@ -212,44 +174,32 @@ test('unpaid bookings without an open collection expire at their snapshotted dea
 
 test('a funded booking becomes overdue only at its balance deadline', function () {
     $booking = installmentBooking();
-    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'paymongo');
+    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'gotyme');
     app(BookingPaymentAccountingService::class)->receipt($request, 'pay_deposit', 500000);
     $this->travelTo($booking->fresh()->balance_due_at->copy()->addMinute());
     expect(app(BookingExpiryService::class)->expireIfDue($booking->fresh()))->toBeFalse();
     expect($booking->fresh())->status->toBe('approved')->balance_overdue_at->not->toBeNull();
-    expect(fn () => app(InstallmentPaymentService::class)->prepare($booking->fresh(), 'balance', 'paymongo'))->toThrow(PaymentGatewayException::class);
+    expect(fn () => app(InstallmentPaymentService::class)->prepare($booking->fresh(), 'balance', 'gotyme'))->toThrow(PaymentGatewayException::class);
 });
 
-test('legacy return and direct QR creation cannot mark a deposit booking paid', function () {
+test('legacy single-payment endpoints cannot mark a deposit booking paid', function () {
     $booking = installmentBooking();
-    $this->actingAs($booking->user)->get(route('booking.pay.return', $booking->booking_code))->assertRedirect(route('booking.pay', $booking->booking_code));
-    $this->post(route('booking.pay.paymongo', $booking->booking_code))->assertRedirect(route('booking.pay', $booking->booking_code));
+    $this->actingAs($booking->user)->post(route('booking.pay.process', $booking->booking_code), ['gateway' => 'gotyme'])->assertRedirect(route('booking.pay', $booking->booking_code));
+    $this->post(route('booking.pay.gotyme', $booking->booking_code))->assertRedirect(route('booking.pay', $booking->booking_code));
     expect($booking->fresh()->payment_status)->toBe('unpaid');
-    Http::assertNothingSent();
+    expect(BookingPaymentRequest::count())->toBe(0);
 });
 
 test('owners cannot pay or inspect another customers collection', function () {
     $booking = installmentBooking();
-    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'paymongo');
+    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'gotyme');
     $this->actingAs(onboardedUser())->get(route('booking.installment.show', [$booking->booking_code, $request->uuid]))->assertNotFound();
-    $this->post(route('booking.installment.store', $booking->booking_code), ['purpose' => 'deposit', 'gateway' => 'paymongo'])->assertNotFound();
-});
-
-test('stripe receipt verification uses the immutable installment rather than the booking total', function () {
-    $booking = installmentBooking();
-    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'stripe');
-    Http::fake(['api.stripe.com/v1/checkout/sessions' => Http::response(['id' => 'cs_live_installment', 'url' => 'https://checkout.stripe.com/c/pay/cs_live_installment'])]);
-    app(InstallmentPaymentService::class)->start($request);
-    Http::assertSent(fn ($http) => $http['line_items[0][price_data][unit_amount]'] === 500000);
-    $event = ['reference' => 'cs_live_installment', 'payment_id' => 'pi_stripe_installment', 'amount' => 500000, 'currency' => 'PHP', 'livemode' => false, 'payment_request_uuid' => $request->uuid];
-    app(InstallmentPaymentService::class)->stripeReceipt($request->fresh(), $event);
-    expect($booking->fresh()->payment_status)->toBe('partial');
-    expect(fn () => app(InstallmentPaymentService::class)->stripeReceipt($request, array_replace($event, ['amount' => 1000000])))->toThrow(PaymentGatewayException::class);
+    $this->post(route('booking.installment.store', $booking->booking_code), ['purpose' => 'deposit', 'gateway' => 'gotyme'])->assertNotFound();
 });
 
 test('verified external refunds retain the receipt and cannot exceed its original amount', function () {
     $booking = installmentBooking();
-    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'paymongo');
+    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'gotyme');
     $receipt = app(BookingPaymentAccountingService::class)->receipt($request, 'pay_refundable', 500000);
     $admin = settingsAdmin();
     app(BookingPaymentAccountingService::class)->recordRefund($booking, $receipt, 100000, 'refund_1', $admin, 'Bank refund verified.');
@@ -280,7 +230,7 @@ test('admin can extend a reservation deadline without changing its quote or rece
 
 test('durable receipt notifications are queued only once across processor retries', function () {
     $booking = installmentBooking();
-    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'paymongo');
+    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'gotyme');
     app(BookingPaymentAccountingService::class)->receipt($request, 'pay_notice', 500000);
     $this->artisan('payments:process')->assertSuccessful();
     $this->artisan('payments:process')->assertSuccessful();
@@ -290,9 +240,9 @@ test('durable receipt notifications are queued only once across processor retrie
 test('a failed balance request does not undo the secured deposit', function () {
     $booking = installmentBooking();
     $service = app(InstallmentPaymentService::class);
-    $deposit = $service->prepare($booking, 'deposit', 'paymongo');
+    $deposit = $service->prepare($booking, 'deposit', 'gotyme');
     app(BookingPaymentAccountingService::class)->receipt($deposit, 'pay_secured', 500000);
-    $balance = $service->prepare($booking->fresh(), 'balance', 'paymongo');
+    $balance = $service->prepare($booking->fresh(), 'balance', 'gotyme');
     $balance->update(['status' => 'failed']);
     expect($booking->fresh())->payment_status->toBe('partial')->deposit_secured_at->not->toBeNull();
     expect(app(BookingPaymentAccountingService::class)->summary($booking)['remaining_cents'])->toBe(500000);
@@ -301,7 +251,7 @@ test('a failed balance request does not undo the secured deposit', function () {
 
 test('a late webhook for money paid before the deadline can still credit an unreleased booking', function () {
     $booking = installmentBooking();
-    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'paymongo');
+    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'gotyme');
     $paidAt = $request->due_at->copy()->subMinute();
     $this->travelTo($request->due_at->copy()->addHour());
     $receipt = app(BookingPaymentAccountingService::class)->receipt($request, 'pay_before_deadline', 500000, $paidAt);
@@ -309,36 +259,27 @@ test('a late webhook for money paid before the deadline can still credit an unre
     expect($booking->fresh()->deposit_secured_at)->not->toBeNull();
 });
 
-test('an uncertain provider outcome retains the inventory hold for review', function () {
+test('a GoTyme transfer awaiting verification retains the inventory hold for review', function () {
     $booking = installmentBooking();
-    app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'paymongo');
+    $collection = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'gotyme');
+    app(InstallmentPaymentService::class)->start($collection);
+    app(GoTymePaymentService::class)->submit($booking->fresh(), 'GT-AWAITING-REVIEW', '5000.00');
     $this->travel(3)->days();
     expect(app(BookingExpiryService::class)->expireIfDue($booking->fresh()))->toBeFalse();
     expect($booking->fresh())->status->toBe('approved')->balance_overdue_at->not->toBeNull();
 });
 
-test('a definitive Stripe expired session allows a new method without losing its history', function () {
+test('an unsubmitted GoTyme request is closed and the booking expires at its deadline', function () {
     $booking = installmentBooking();
-    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'stripe');
-    $request->update(['provider_reference' => 'cs_expired']);
-    Http::fake(['api.stripe.com/v1/checkout/sessions/cs_expired' => Http::response(['status' => 'expired', 'payment_status' => 'unpaid'])]);
-    app(InstallmentPaymentService::class)->check($request);
-    expect($request->fresh()->status)->toBe('expired');
-    expect(app(InstallmentPaymentService::class)->prepare($booking->fresh(), 'deposit', 'paymongo')->id)->not->toBe($request->id);
-    expect(BookingPaymentRequest::count())->toBe(2);
-});
-
-test('unconfigured PayMongo does not create a collection that blocks other methods', function () {
-    $booking = installmentBooking();
-    config(['services.qrph.secret_key' => '']);
-    expect(fn () => app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'paymongo'))->toThrow(PaymentGatewayException::class);
-    expect(BookingPaymentRequest::count())->toBe(0);
-    expect(app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'gotyme')->gateway)->toBe('gotyme');
+    $collection = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'gotyme');
+    $this->travel(3)->days();
+    expect(app(BookingExpiryService::class)->expireIfDue($booking->fresh()))->toBeTrue();
+    expect($collection->fresh()->status)->toBe('cancelled');
 });
 
 test('receipt posting and webhook dedupe roll back together when a database write fails', function () {
     $booking = installmentBooking();
-    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'paymongo');
+    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'gotyme');
     try {
         DB::transaction(function () use ($request) {
             app(BookingPaymentAccountingService::class)->receipt($request, 'pay_rollback', 500000);
@@ -354,7 +295,7 @@ test('receipt posting and webhook dedupe roll back together when a database writ
 
 test('staff can allocate a late receipt only after explicitly resolving its deadline', function () {
     $booking = installmentBooking();
-    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'paymongo');
+    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'gotyme');
     $this->travel(3)->days();
     $receipt = app(BookingPaymentAccountingService::class)->receipt($request, 'pay_after_deadline', 500000);
     expect($receipt->allocated)->toBeFalse();
@@ -372,7 +313,7 @@ test('financial reports count gross customer deposits by receipt date and subtra
     $this->app->instance('env', 'production');
     $booking = installmentBooking();
     $booking->forceFill(['created_at' => now()->subMonths(2)])->save();
-    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'paymongo');
+    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'gotyme');
     $receipt = app(BookingPaymentAccountingService::class)->receipt($request, 'pay_report', 500000);
     $accounting = app(BookingPaymentAccountingService::class);
     expect($accounting->collectedBetween(now()->startOfDay(), now()->endOfDay()))->toBe(5000.0);
@@ -382,23 +323,6 @@ test('financial reports count gross customer deposits by receipt date and subtra
     expect($accounting->collectedBetween(now()->startOfDay(), now()->endOfDay()))->toBe(4000.0);
     expect($accounting->collectionSeries(now()->startOfDay(), now()->endOfDay()))->toEqual(['2026-10-17' => 4000.0]);
     $this->actingAs($admin, 'admin')->get(route('admin.reports.index'))->assertOk()->assertSee('4,000.00');
-});
-
-test('a completed Stripe deposit webhook verifies its request and does not mark the entire booking paid', function () {
-    $booking = installmentBooking();
-    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'stripe');
-    $request->update(['provider_reference' => 'cs_deposit_webhook']);
-    $event = ['id' => 'evt_deposit_stripe', 'type' => 'checkout.session.completed', 'created' => now()->timestamp,
-        'data' => ['object' => ['id' => 'cs_deposit_webhook', 'payment_status' => 'paid', 'client_reference_id' => $booking->booking_code,
-            'amount_total' => 500000, 'currency' => 'php', 'livemode' => false, 'payment_intent' => 'pi_deposit_webhook',
-            'metadata' => ['payment_request_uuid' => $request->uuid]]]];
-    $body = json_encode($event, JSON_THROW_ON_ERROR);
-    $t = now()->timestamp;
-    $headers = ['CONTENT_TYPE' => 'application/json', 'HTTP_STRIPE_SIGNATURE' => 't='.$t.',v1='.hash_hmac('sha256', $t.'.'.$body, 'stripe_installment_signing')];
-    $this->call('POST', '/webhook/payment/stripe', [], [], [], $headers, $body)->assertOk();
-    $this->call('POST', '/webhook/payment/stripe', [], [], [], $headers, $body)->assertOk();
-    expect($booking->fresh())->payment_status->toBe('partial')->deposit_secured_at->not->toBeNull();
-    expect(BookingPaymentTransaction::count())->toBe(1);
 });
 
 test('a customer approval uses the saved payment window and snapshots the policy', function () {
@@ -414,7 +338,7 @@ test('a customer approval uses the saved payment window and snapshots the policy
 
 test('disabling new deposit offers leaves an existing deposit customer able to pay their balance', function () {
     $booking = installmentBooking();
-    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'paymongo');
+    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'gotyme');
     app(BookingPaymentAccountingService::class)->receipt($request, 'pay_existing_plan', 500000);
     config(['system_settings.payments.installments_enabled' => false]);
     expect(app(InstallmentPaymentService::class)->prepare($booking->fresh(), 'balance', 'gotyme')->amount)->toBe(500000);
@@ -424,7 +348,7 @@ test('disabling new deposit offers leaves an existing deposit customer able to p
 test('settings and ledger administration render without exposing provider credentials', function () {
     $booking = installmentBooking();
     $admin = settingsAdmin();
-    $this->actingAs($admin, 'admin')->get(route('admin.settings.index'))->assertOk()->assertSee('Booking &amp; payments', false)->assertSee('Initial payment window after reservation submission')->assertDontSee('sk_live_installment_fixture');
+    $this->actingAs($admin, 'admin')->get(route('admin.settings.index'))->assertOk()->assertSee('Booking &amp; payments', false)->assertSee('Initial payment window after reservation submission')->assertSee('GoTyme payment details');
     $this->get(route('admin.bookings.show', $booking->id))->assertOk()->assertSee('Extend payment deadline')->assertSee('Record money already received offline');
 });
 
@@ -467,8 +391,7 @@ test('approval deadline inputs are shown only before approval and extensions ide
     $this->get(route('admin.bookings.show', $pending->id))->assertOk()->assertSee('Payment terms')->assertSee('Test payments · no real money')->assertSee('Use an earlier payment deadline (optional)');
 });
 
-test('sandbox QR can pay a deposit and balance on an explicitly approved local test booking', function () {
-    config(['services.stripe.secret_key' => 'sk_test_clarity_fixture']);
+test('GoTyme can pay a deposit and balance on an explicitly approved local test booking', function () {
     $booking = installmentBooking('8500.00', 30);
     $booking->forceFill(['status' => 'pending', 'payment_plan_version' => null])->save();
     $item = $booking->items->first();
@@ -477,30 +400,24 @@ test('sandbox QR can pay a deposit and balance on an explicitly approved local t
     ])->assertSessionHasNoErrors();
     expect($booking->fresh()->payment_environment)->toBe('test');
     $options = app(InstallmentPaymentService::class)->gatewayOptions($booking->fresh());
-    expect($options['qrph']['enabled'])->toBeTrue()->and($options['stripe']['enabled'])->toBeTrue()
-        ->and($options['paymongo']['enabled'])->toBeTrue()->and($options['gotyme']['enabled'])->toBeTrue();
-    installmentHttpFake();
-    $this->actingAs($booking->user)->post(route('booking.installment.store', $booking->booking_code), ['purpose' => 'deposit', 'gateway' => 'qrph'])->assertSessionHasNoErrors();
-    $attempt = QrphPaymentAttempt::firstOrFail();
-    expect($attempt->amount)->toBe(425000)->and($attempt->livemode)->toBeFalse();
-    [$body, $headers] = confirmInstallmentQr($attempt, 'evt_sandbox_deposit');
-    $this->call('POST', '/webhook/payment/qrph', [], [], [], $headers, $body)->assertOk();
+    expect($options)->toHaveCount(1)->and($options['gotyme']['enabled'])->toBeTrue();
+    $this->actingAs($booking->user)->post(route('booking.installment.store', $booking->booking_code), ['purpose' => 'deposit', 'gateway' => 'gotyme'])->assertSessionHasNoErrors();
+    expect(BookingPaymentRequest::firstOrFail())->amount->toBe(425000)->livemode->toBeFalse();
+    verifyInstallmentTransfer($booking, 'GT-TEST-DEPOSIT', '4250.00');
     expect($booking->fresh()->deposit_secured_at)->not->toBeNull();
-    $this->post(route('booking.installment.store', $booking->booking_code), ['purpose' => 'balance', 'gateway' => 'qrph'])->assertSessionHasNoErrors();
-    [$body, $headers] = confirmInstallmentQr(QrphPaymentAttempt::latest('id')->firstOrFail(), 'evt_sandbox_balance');
-    $this->call('POST', '/webhook/payment/qrph', [], [], [], $headers, $body)->assertOk();
+    $this->post(route('booking.installment.store', $booking->booking_code), ['purpose' => 'balance', 'gateway' => 'gotyme'])->assertSessionHasNoErrors();
+    verifyInstallmentTransfer($booking, 'GT-TEST-BALANCE', '4250.00');
     expect($booking->fresh()->payment_status)->toBe('paid');
     expect(app(BookingPaymentAccountingService::class)->collectedBetween(now()->startOfDay(), now()->endOfDay()))->toBe(0.0);
 });
 
-test('Stripe test keys are clearly disabled on live bookings and cannot be submitted as real money', function () {
+test('live bookings offer only GoTyme and reject retired gateways', function () {
     $this->app->instance('env', 'production');
-    config(['services.stripe.secret_key' => 'sk_test_clarity_fixture']);
     $booking = installmentBooking();
     $options = app(InstallmentPaymentService::class)->gatewayOptions($booking);
-    expect($options['stripe']['enabled'])->toBeFalse()->and($options['qrph']['enabled'])->toBeFalse();
+    expect($options)->toHaveCount(1)->and($options['gotyme']['enabled'])->toBeTrue();
     $this->actingAs($booking->user)->get(route('booking.pay', $booking->booking_code))->assertOk()
-        ->assertSee('Stripe Card — Live')->assertSee('Configure credentials for this deployment');
+        ->assertSee('GoTyme QR transfer')->assertDontSee('Stripe')->assertDontSee('PayMongo');
     expect(fn () => app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'stripe'))->toThrow(PaymentGatewayException::class);
     expect(BookingPaymentRequest::count())->toBe(0);
 });
@@ -522,7 +439,7 @@ test('an initial deadline override is honored when new deposits are disabled', f
 
 test('refunding an unallocated receipt resolves its review without reducing existing reservation credit', function () {
     $booking = installmentBooking();
-    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'paymongo');
+    $request = app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'gotyme');
     $this->travel(3)->days();
     $accounting = app(BookingPaymentAccountingService::class);
     $receipt = $accounting->receipt($request, 'pay_unallocated_refund', 500000);

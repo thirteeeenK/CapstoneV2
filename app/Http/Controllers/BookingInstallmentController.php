@@ -7,11 +7,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreBookingInstallmentRequest;
 use App\Models\Booking;
 use App\Models\BookingPaymentRequest;
-use App\Models\QrphPaymentAttempt;
 use App\Services\Payment\BookingPaymentAccountingService;
 use App\Services\Payment\InstallmentPaymentService;
 use App\Services\Payment\PaymentGatewayException;
-use App\Services\Payment\PaymentService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -36,7 +34,6 @@ class BookingInstallmentController extends Controller
 
         return view('booking.installment-pay', [
             'booking' => $booking, 'active' => $active, 'summary' => $this->accounting->summary($booking),
-            'gateways' => app(PaymentService::class)->availableGateways(),
         ]);
     }
 
@@ -63,9 +60,9 @@ class BookingInstallmentController extends Controller
         if ($collection->gateway === 'gotyme') {
             return redirect()->route('booking.pay.gotyme.show', $code);
         }
-        $attempt = QrphPaymentAttempt::where('booking_payment_request_id', $collection->id)->latest('id')->first();
 
-        return view('booking.installment-status', compact('booking', 'collection', 'attempt'));
+        // Collections opened with a retired gateway are shown read-only so staff can reconcile them.
+        return view('booking.installment-status', compact('booking', 'collection'));
     }
 
     public function confirm(string $code, string $uuid): RedirectResponse

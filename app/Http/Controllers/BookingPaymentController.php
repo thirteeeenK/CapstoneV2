@@ -7,16 +7,13 @@ use App\Models\AdminModel;
 use App\Models\Booking;
 use App\Models\BookingPaymentRequest;
 use App\Notifications\BookingCancellationRequested;
-use App\Notifications\BookingNotification;
-use App\Notifications\BookingPaid;
 use App\Services\AdminNotificationService;
 use App\Services\BookingExpiryService;
 use App\Services\BookingJourneyContext;
 use App\Services\BookingRequestService;
 use App\Services\Payment\GoTymePaymentService;
 use App\Services\Payment\PaymentGatewayException;
-use App\Services\Payment\PaymentService;
-use App\Services\Payment\QrphPaymentService;
+use App\Services\SystemSettingsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -25,19 +22,15 @@ use Illuminate\View\View;
 
 class BookingPaymentController extends Controller
 {
-    protected PaymentService $paymentService;
-
     protected BookingExpiryService $expiryService;
 
     protected BookingRequestService $bookingRequestService;
 
     public function __construct(
-        PaymentService $paymentService,
         BookingExpiryService $expiryService,
         BookingRequestService $bookingRequestService,
         protected GoTymePaymentService $goTymePaymentService,
     ) {
-        $this->paymentService = $paymentService;
         $this->expiryService = $expiryService;
         $this->bookingRequestService = $bookingRequestService;
     }
@@ -66,13 +59,11 @@ class BookingPaymentController extends Controller
             return redirect()->route('booking.pay.gotyme.show', $booking->booking_code);
         }
 
-        $gateways = $this->paymentService->availableGateways();
-
-        return view('booking.pay', compact('booking', 'gateways'));
+        return view('booking.pay', compact('booking'));
     }
 
     /**
-     * Create the gateway session and redirect the user to pay.
+     * Start payment with the selected method. GoTyme is the only method.
      */
     public function pay(Request $request, $bookingCode)
     {
@@ -91,222 +82,12 @@ class BookingPaymentController extends Controller
                 ->with('error', 'This booking is not ready for payment.');
         }
 
-        $gateway = $request->input('gateway');
-
-        if (! in_array($gateway, ['card', 'qrph', 'gotyme', 'paymongo'], true)) {
+        if ($request->input('gateway') !== 'gotyme') {
             return redirect()->route('booking.show', $booking->booking_code)
                 ->with('error', 'Please select a payment method before proceeding.');
         }
 
-        if ($gateway === 'gotyme') {
-            return $this->goTymeInit($bookingCode);
-        }
-
-        if ($this->goTymePaymentService->hasActiveTransfer($booking)) {
-            return redirect()->route('booking.pay.gotyme.show', $booking->booking_code)
-                ->with('error', 'A GoTyme transfer is already awaiting or has received verification. Continue there to avoid splitting payment methods.');
-        }
-
-        if ($gateway === 'qrph') {
-            return $this->qrphInit($bookingCode);
-        }
-
-        if ($gateway === 'paymongo') {
-            return $this->paymongoInit($bookingCode);
-        }
-
-        try {
-            $result = $this->paymentService->createCardPayment($booking);
-        } catch (PaymentGatewayException $exception) {
-            return redirect()->route('booking.show', $booking->booking_code)->with('error', $exception->getMessage());
-        }
-
-        return redirect()->away($result['url']);
-    }
-
-    /**
-     * Simulator payment confirmation page.
-     */
-    public function simulatorShow($bookingCode)
-    {
-        $booking = $this->loadOwnedBooking($bookingCode);
-        abort_unless(! app()->isProduction() && $booking->gateway === 'simulator' && $booking->payment_plan_version !== 2, 404);
-
-        if ($this->expiryService->expireIfDue($booking)) {
-            return redirect()->route('booking.show', $booking->booking_code)
-                ->with('error', 'This booking expired because payment was not completed by the agreed payment deadline.');
-        }
-
-        if ($booking->status !== Booking::STATUS_APPROVED) {
-            return redirect()->route('booking.show', $booking->booking_code)
-                ->with('error', 'This booking is not ready for payment.');
-        }
-
-        return view('booking.simulator', compact('booking'));
-    }
-
-    /**
-     * Simulator "successful payment" confirmation.
-     */
-    public function simulatorConfirm($bookingCode)
-    {
-        $booking = $this->loadOwnedBooking($bookingCode);
-        abort_unless(! app()->isProduction() && $booking->gateway === 'simulator' && $booking->payment_plan_version !== 2, 404);
-
-        if ($this->expiryService->expireIfDue($booking)) {
-            return redirect()->route('booking.show', $booking->booking_code)
-                ->with('error', 'This booking expired because payment was not completed by the agreed payment deadline.');
-        }
-
-        if ($booking->status !== Booking::STATUS_APPROVED) {
-            return redirect()->route('booking.show', $booking->booking_code)
-                ->with('error', 'This booking is not ready for payment.');
-        }
-
-        $this->markAsPaid($booking);
-
-        return redirect()->route('booking.show', $booking->booking_code)
-            ->with('success', 'Payment received! Your booking is confirmed.');
-    }
-
-    /**
-     * Return URL after the gateway checkout — verifies and marks paid.
-     */
-    public function return($bookingCode)
-    {
-        $booking = $this->loadOwnedBooking($bookingCode);
-        if ($booking->payment_plan_version === 2) {
-            return redirect()->route('booking.pay', $bookingCode);
-        }
-
-        if (in_array($booking->gateway, ['qrph', 'paymongo'], true)) {
-            return $this->confirmQrPayment($bookingCode, $booking->gateway);
-        }
-
-        abort_if(app()->isProduction() && $booking->gateway === 'simulator', 404);
-
-        if ($booking->status === Booking::STATUS_APPROVED && $this->paymentService->verifyReturn($booking)) {
-            $this->markAsPaid($booking);
-        }
-
-        return redirect()->route('booking.show', $booking->booking_code);
-    }
-
-    public function qrphInit(string $bookingCode): RedirectResponse
-    {
-        return $this->startQrPayment($bookingCode, 'qrph');
-    }
-
-    public function paymongoInit(string $bookingCode): RedirectResponse
-    {
-        return $this->startQrPayment($bookingCode, 'paymongo');
-    }
-
-    private function startQrPayment(string $bookingCode, string $gateway): RedirectResponse
-    {
-        $booking = $this->loadOwnedBooking($bookingCode);
-        if ($booking->payment_plan_version === 2) {
-            return redirect()->route('booking.pay', $bookingCode);
-        }
-
-        try {
-            $result = QrphPaymentService::forGateway($gateway)->create($booking);
-
-            return redirect()->to($result['url']);
-        } catch (PaymentGatewayException $exception) {
-            return redirect()->route('booking.show', $booking->booking_code)->with('error', $exception->getMessage());
-        }
-    }
-
-    public function qrphShow(string $bookingCode): View|RedirectResponse
-    {
-        return $this->showQrPayment($bookingCode, 'qrph');
-    }
-
-    public function paymongoShow(string $bookingCode): View|RedirectResponse
-    {
-        return $this->showQrPayment($bookingCode, 'paymongo');
-    }
-
-    private function showQrPayment(string $bookingCode, string $gateway): View|RedirectResponse
-    {
-        $booking = $this->loadOwnedBooking($bookingCode);
-        if ($booking->status !== Booking::STATUS_APPROVED) {
-            return redirect()->route('booking.show', $booking->booking_code);
-        }
-
-        if ($booking->isPaymentDeadlinePassed()) {
-            return redirect()->route('booking.show', $booking->booking_code)
-                ->with('error', 'The booking payment deadline has passed. Contact support if you already paid.');
-        }
-
-        $attempt = QrphPaymentService::forGateway($gateway)->latest($booking);
-        if (! $attempt || ! $attempt->qr_image) {
-            return redirect()->route('booking.pay', $booking->booking_code)
-                ->with('error', 'Create a QR Ph payment from this page to continue.');
-        }
-
-        $qrExpired = $attempt->expires_at?->isPast() || in_array($attempt->status, ['expired', 'cancelled', 'failed'], true);
-
-        return view('booking.qrph', compact('booking', 'attempt', 'qrExpired', 'gateway'));
-    }
-
-    public function qrphReturn(string $bookingCode): RedirectResponse
-    {
-        return $this->qrphConfirm($bookingCode);
-    }
-
-    public function qrphConfirm(string $bookingCode): RedirectResponse
-    {
-        return $this->confirmQrPayment($bookingCode, 'qrph');
-    }
-
-    public function paymongoReturn(string $bookingCode): RedirectResponse
-    {
-        return $this->confirmQrPayment($bookingCode, 'paymongo');
-    }
-
-    public function paymongoConfirm(string $bookingCode): RedirectResponse
-    {
-        return $this->confirmQrPayment($bookingCode, 'paymongo');
-    }
-
-    private function confirmQrPayment(string $bookingCode, string $gateway): RedirectResponse
-    {
-        $booking = $this->loadOwnedBooking($bookingCode);
-        if ($booking->payment_status === Booking::PAYMENT_PAID) {
-            return redirect()->route('booking.show', $booking->booking_code);
-        }
-        $service = QrphPaymentService::forGateway($gateway);
-        $attempt = $service->latest($booking);
-        if (! $attempt || ! $attempt->intent_id) {
-            return redirect()->route('booking.show', $booking->booking_code)
-                ->with('error', 'There is no verifiable QR Ph payment for this booking.');
-        }
-
-        try {
-            $attempt = $service->check($attempt);
-        } catch (PaymentGatewayException $exception) {
-            return redirect()->route('booking.pay.'.$gateway.'.show', $booking->booking_code)
-                ->with('error', $exception->getMessage());
-        }
-
-        if ($attempt->status === 'paid') {
-            return redirect()->route('booking.show', $booking->booking_code)
-                ->with('success', $booking->payment_plan_version === 2 ? 'QR Ph payment confirmed. Your verified booking balance has been updated.' : 'QR Ph payment confirmed. Your booking is now paid.');
-        }
-        if ($attempt->status === 'review_required') {
-            return redirect()->route('booking.show', $booking->booking_code)
-                ->with('error', 'A payment was received and needs support review. Please do not pay again.');
-        }
-
-        return redirect()->route('booking.pay.'.$gateway.'.show', $booking->booking_code)
-            ->with('error', match ($attempt->status) {
-                'expired' => 'This QR code has expired. If you already paid, contact support before trying again.',
-                'failed' => 'The payment attempt failed. Check your bank or wallet before trying again.',
-                'cancelled' => 'This payment was cancelled. It has not confirmed your booking.',
-                default => 'Payment is still pending. Complete payment in your banking app, then check again shortly.',
-            });
+        return $this->goTymeInit($bookingCode);
     }
 
     public function goTymeInit(string $bookingCode): RedirectResponse
@@ -361,7 +142,7 @@ class BookingPaymentController extends Controller
             'booking' => $booking,
             'paymentSummary' => $this->goTymePaymentService->summary($booking),
             'collection' => $booking->payment_plan_version === 2 ? BookingPaymentRequest::where('booking_id', $booking->id)->where('gateway', 'gotyme')->whereIn('status', BookingPaymentRequest::ACTIVE)->first() : null,
-            'goTyme' => config('services.gotyme'),
+            'goTyme' => app(SystemSettingsService::class)->goTymeDetails(),
         ]);
     }
 
@@ -544,16 +325,5 @@ class BookingPaymentController extends Controller
         }
 
         return $booking;
-    }
-
-    /**
-     * Mark a booking as paid (idempotent) and notify the customer.
-     */
-    protected function markAsPaid(Booking $booking): void
-    {
-        abort_if($booking->payment_plan_version === 2, 409, 'Verify the collection before updating its balance.');
-        if ($booking->markPaid()) {
-            BookingNotification::send($booking, new BookingPaid($booking));
-        }
     }
 }

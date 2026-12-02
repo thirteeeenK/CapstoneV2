@@ -50,8 +50,6 @@ class ProviderLogRedactor
     protected const SECRET_CONFIG_PATHS = [
         'services.gemini.api_key',
         'services.groq.key',
-        'services.stripe.secret',
-        'services.payment.stripe.secret',
         'services.resend.key',
         'services.openweather.api_key',
         'services.turnstile.secret',

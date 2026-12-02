@@ -13,7 +13,7 @@ class BookingPaymentTransactionFactory extends Factory
 {
     public function definition(): array
     {
-        return ['booking_id' => Booking::factory()->approved(), 'gateway' => 'paymongo',
+        return ['booking_id' => Booking::factory()->approved(), 'gateway' => 'gotyme',
             'livemode' => true, 'source_reference' => 'pay_'.fake()->unique()->bothify('????????????????'),
             'kind' => 'receipt', 'amount' => 300000, 'currency' => 'PHP', 'allocated' => true, 'occurred_at' => now()];
     }

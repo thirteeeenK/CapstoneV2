@@ -110,6 +110,7 @@
 @endphp
 
 <x-frontend.layout :title="'Checkout & Passenger Manifest — SunnyTrips'" :hide-chat-widget="true">
+    <x-tour name="traveler.checkout" />
     <div x-data="checkoutEngine({{ (float) $totalAmount }}, {{ json_encode($roomInstances) }}, {{ json_encode($categoryRules) }})"
         @manifest-pricing-updated.window="updateManifestPricing($event.detail)"
         class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 {{ Auth::check() ? 'pt-5 sm:pt-8 lg:pt-10' : 'pt-20 sm:pt-28' }} pb-32 sm:pb-16 font-body">
@@ -136,6 +137,7 @@
             <div class="lg:col-span-2 space-y-3.5 sm:space-y-5">
 
                 {{-- 1. Passenger & Accompanying Guest Manifest (Hotel Room guests) --}}
+                <div data-tour="checkout-guests">
                 @if($hasRoom)
                     <x-frontend.guest-manifest-form :category-rules="$categoryRules" :max-guests="$maxManifestPax"
                         :base-guests="$firstRoomBasePax" :initial-guests="1" :lead-name="Auth::user()->name ?? ''"
@@ -183,6 +185,7 @@
                         </div>
                     </div>
                 @endif
+                </div>
 
                 {{-- 2. Per-Item Passenger Manifests (Packages, Rooms, Activities & Transfers) --}}
                 @foreach($itemManifests as $manifest)
@@ -408,7 +411,7 @@
                 @endif
 
                 {{-- 3. How Booking Confirmation Works --}}
-                <div class="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-slate-200/80 dark:border-slate-700/80 shadow-xs space-y-2.5 sm:space-y-3 font-body">
+                <div data-tour="checkout-how-it-works" class="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-slate-200/80 dark:border-slate-700/80 shadow-xs space-y-2.5 sm:space-y-3 font-body">
                     <div class="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-2.5">
                         <div
                             class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 border border-sky-200 dark:border-sky-800 flex items-center justify-center font-bold shrink-0">
@@ -477,7 +480,7 @@
                     <input type="hidden" name="promo_code" :value="appliedCode">
 
                     {{-- Promo code: checked by the server now and again on submission; one discount per booking --}}
-                    <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 space-y-2">
+                    <div data-tour="checkout-promo" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 space-y-2">
                         <label for="promo-code-input" class="font-label text-[10px] uppercase font-bold tracking-[0.15em] text-slate-500 dark:text-slate-400 block">Promo code</label>
                         <template x-if="!appliedCode">
                             <div class="flex gap-2">
@@ -577,7 +580,7 @@
                     </div>
 
                     {{-- Submit Button --}}
-                    <button type="submit" :disabled="isSubmitting"
+                    <button type="submit" :disabled="isSubmitting" data-tour="checkout-submit"
                         :class="isSubmitting ? 'opacity-50 cursor-wait' : 'hover:from-sky-500 hover:to-sky-600 cursor-pointer shadow-md shadow-sky-600/25'"
                         class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-sky-600 to-sky-700 text-white font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 whitespace-nowrap">
                         <span class="material-symbols-outlined text-[16px]" x-show="!isSubmitting">verified</span>

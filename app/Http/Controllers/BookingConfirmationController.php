@@ -6,7 +6,6 @@ use App\Models\Booking;
 use App\Services\BookingExpiryService;
 use App\Services\BookingVoucherService;
 use App\Services\Payment\GoTymePaymentService;
-use App\Services\Payment\PaymentService;
 use App\Services\TravelDocumentPdf;
 use Illuminate\Http\Request;
 
@@ -14,15 +13,11 @@ class BookingConfirmationController extends Controller
 {
     protected BookingExpiryService $expiryService;
 
-    protected PaymentService $paymentService;
-
     public function __construct(
         BookingExpiryService $expiryService,
-        PaymentService $paymentService,
         protected GoTymePaymentService $goTymePaymentService,
     ) {
         $this->expiryService = $expiryService;
-        $this->paymentService = $paymentService;
     }
 
     /**
@@ -39,7 +34,6 @@ class BookingConfirmationController extends Controller
 
         return view('booking.show', [
             'booking' => $booking,
-            'gateways' => $this->paymentService->availableGateways(),
             'paymentSummary' => $this->goTymePaymentService->summary($booking),
             'paymentTransactions' => $booking->payment_plan_version === 2 ? $booking->paymentTransactions()->get() : collect(),
             'canRequestCancellation' => BookingPaymentController::canRequestCancellation($booking),

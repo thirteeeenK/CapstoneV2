@@ -1,4 +1,5 @@
 <x-admin-layout>
+    <x-tour name="admin.dashboard" context="admin" />
     <div class="pb-12 font-body">
         @if (session('two_factor_disabled'))
             <div
@@ -47,7 +48,7 @@
 
         {{-- 1. Action queue --}}
         <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">Needs attention</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 mb-8">
+        <div data-tour="admin-attention" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 mb-8">
             <a href="{{ route('admin.bookings.index', ['status' => 'pending']) }}"
                class="bg-white rounded-3xl border {{ $staleCount > 0 ? 'border-rose-200' : 'border-slate-200/80' }} shadow-xs p-5 hover:border-sky-300 transition block">
                 <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Pending review</p>
@@ -88,7 +89,7 @@
 
         {{-- 2. Business KPIs --}}
         <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">Business performance</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
+        <div data-tour="admin-kpis" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
             <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5">
                 <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Bookings today</p>
                 <p class="text-2xl font-black text-slate-900 mt-1">{{ $kpi['today']['bookings'] }}</p>
@@ -172,7 +173,7 @@
 
         {{-- 4. Recent activity --}}
         <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">Recent activity</h2>
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
+        <div data-tour="admin-activity" class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
             <div class="lg:col-span-1 bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
                 <div class="px-5 pt-5 pb-3 border-b border-slate-100 flex items-center justify-between">
                     <h3 class="text-sm font-bold text-slate-900">Latest bookings</h3>

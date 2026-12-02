@@ -3,6 +3,7 @@
 @section('title', 'Booking ' . $booking->booking_code . ' | SunnyTrips Admin')
 
 @section('content')
+    <x-tour name="admin.booking" context="admin" />
     @if($booking->payment_plan_version === 2)
         @include('booking._payment-summary')
         @include('admin.bookings._payment-admin')
@@ -62,7 +63,7 @@
 
             <div class="flex items-center gap-2 flex-wrap">
                 @if($booking->status === 'pending')
-                    <form action="{{ route('admin.bookings.reject', $booking->id) }}" method="POST"
+                    <form action="{{ route('admin.bookings.reject', $booking->id) }}" method="POST" data-tour="admin-booking-reject"
                           onsubmit="return confirm('Reject booking {{ $booking->booking_code }}? The customer will be notified.')">
                         @csrf
                         <input type="hidden" name="rejection_reason" value="Requested items are unavailable for the selected dates.">
@@ -404,7 +405,7 @@
                 @endif
             </div>
 
-            <form action="{{ route('admin.bookings.approve', $booking->id) }}" method="POST" x-data="{ submitting: false }" @submit="submitting = true">
+            <form action="{{ route('admin.bookings.approve', $booking->id) }}" method="POST" x-data="{ submitting: false }" @submit="submitting = true" data-tour="admin-booking-approve">
                 @if($errors->any())
                     <div role="alert" tabindex="-1" x-init="$el.focus(); $el.scrollIntoView({ block: 'center' })" class="mb-4 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900">
                         <p class="font-bold">Booking could not be approved. Review the following:</p>

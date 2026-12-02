@@ -31,8 +31,8 @@ class FaqSeeder extends Seeder
 
             [
                 'question' => 'What payment methods do you accept and when is payment due?',
-                'answer' => 'We accept major Philippine payment channels (cards, e-wallets, and bank transfer — depending on the supplier). After checkout your booking is held under a payment deadline shown on the confirmation page; if payment is not completed in time the booking expires automatically.',
-                'keywords' => 'payment, pay, card, gcash, maya, bank transfer, deadline, due',
+                'answer' => 'We accept payment through GoTyme QR transfer. After our team approves your booking, scan the GoTyme QR on your booking payment page, send the amount, and submit your transaction reference; staff verify the transfer before your booking is confirmed. Pay before the deadline shown on your booking page, or the booking expires automatically.',
+                'keywords' => 'payment, pay, gotyme, qr, bank transfer, reference, deadline, due',
                 'category' => 'Payments',
                 'sort_order' => 3,
             ],

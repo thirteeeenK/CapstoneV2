@@ -6,6 +6,7 @@ use App\Models\Review;
 use App\Models\ReviewSummary;
 use App\Models\RoomType;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     Http::fake([
@@ -166,4 +167,91 @@ it('can delete a review', function () {
         ->assertRedirect();
 
     expect(Review::find($review->id))->toBeNull();
+});
+
+/** @return array<int, Review> */
+function createBulkReviewFixtures(int $count, array $attributes = []): array
+{
+    $room = createReviewTestRoom();
+
+    return collect(range(1, $count))->map(fn (int $index) => Review::create([
+        'reviewable_type' => (new RoomType)->getMorphClass(),
+        'reviewable_id' => $room->id,
+        'rating' => 4,
+        'comment' => "Bulk moderation fixture {$index}",
+        'is_published' => true,
+        'is_featured' => false,
+        ...$attributes,
+    ]))->all();
+}
+
+it('applies a bulk moderation action only to the selected reviews', function (string $action, string $column, bool $expected, array $start) {
+    [$first, $second, $untouched] = createBulkReviewFixtures(3, $start);
+
+    $this->actingAs(createReviewTestAdmin(), 'admin')
+        ->from(route('admin.reviews.index'))
+        ->post(route('admin.reviews.bulk'), ['action' => $action, 'ids' => [$first->id, $second->id]])
+        ->assertRedirect(route('admin.reviews.index'))
+        ->assertSessionHas('success', fn (string $message) => str_starts_with($message, '2 reviews'));
+
+    expect($first->fresh()->{$column})->toBe($expected)
+        ->and($second->fresh()->{$column})->toBe($expected)
+        ->and($untouched->fresh()->{$column})->toBe($start[$column]);
+})->with([
+    'publish' => ['publish', 'is_published', true, ['is_published' => false, 'is_featured' => false]],
+    'hide' => ['hide', 'is_published', false, ['is_published' => true, 'is_featured' => false]],
+    'feature' => ['feature', 'is_featured', true, ['is_published' => true, 'is_featured' => false]],
+    'unfeature' => ['unfeature', 'is_featured', false, ['is_published' => true, 'is_featured' => true]],
+]);
+
+it('bulk deletes the selected reviews and their stored photos', function () {
+    $disk = config('filesystems.reviews_disk', config('filesystems.default', 'public'));
+    Storage::fake($disk);
+    Storage::disk($disk)->put('reviews/bulk-photo.jpg', 'photo');
+    [$withPhoto, $plain, $kept] = createBulkReviewFixtures(3);
+    $withPhoto->update(['images' => ['reviews/bulk-photo.jpg']]);
+
+    $this->actingAs(createReviewTestAdmin(), 'admin')
+        ->post(route('admin.reviews.bulk'), ['action' => 'delete', 'ids' => [$withPhoto->id, $plain->id]])
+        ->assertRedirect()
+        ->assertSessionHas('success', '2 reviews deleted.');
+
+    expect(Review::pluck('id')->all())->toBe([$kept->id]);
+    Storage::disk($disk)->assertMissing('reviews/bulk-photo.jpg');
+});
+
+it('rejects invalid bulk review requests without changing anything', function (array $payload, string $error) {
+    [$review] = createBulkReviewFixtures(1);
+    $payload = array_map(fn ($value) => $value === 'REVIEW_ID' ? [$review->id] : $value, $payload);
+
+    $this->actingAs(createReviewTestAdmin(), 'admin')
+        ->post(route('admin.reviews.bulk'), $payload)
+        ->assertSessionHasErrors($error);
+
+    expect($review->fresh())->not->toBeNull()->is_published->toBeTrue();
+})->with([
+    'unknown action' => [['action' => 'archive', 'ids' => 'REVIEW_ID'], 'action'],
+    'no selection' => [['action' => 'hide', 'ids' => []], 'ids'],
+    'missing review' => [['action' => 'hide', 'ids' => [999999]], 'ids.0'],
+]);
+
+it('requires an admin session for bulk review actions', function () {
+    [$review] = createBulkReviewFixtures(1);
+
+    $this->post(route('admin.reviews.bulk'), ['action' => 'delete', 'ids' => [$review->id]])
+        ->assertRedirect(route('admin.login'));
+    $this->actingAs(onboardedUser())->post(route('admin.reviews.bulk'), ['action' => 'delete', 'ids' => [$review->id]])
+        ->assertRedirect(route('admin.login'));
+
+    expect($review->fresh())->not->toBeNull();
+});
+
+it('renders a select-all checkbox and one checkbox per review', function () {
+    [$first, $second] = createBulkReviewFixtures(2);
+
+    $this->actingAs(createReviewTestAdmin(), 'admin')->get(route('admin.reviews.index'))->assertOk()
+        ->assertSee('aria-label="Select all reviews on this page"', false)
+        ->assertSee('value="'.$first->id.'" x-model.number="selected"', false)
+        ->assertSee('value="'.$second->id.'" x-model.number="selected"', false)
+        ->assertSee(route('admin.reviews.bulk'), false);
 });

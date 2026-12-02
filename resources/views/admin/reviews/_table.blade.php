@@ -11,7 +11,19 @@
     <table class="w-full text-left text-sm">
         <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400 font-bold">
             <tr>
-                <th class="px-6 py-3 w-12">#</th>
+                <th class="pl-6 pr-2 py-3 w-10" data-tour="admin-reviews-select">
+                    @if ($reviews->isNotEmpty())
+                        <label class="flex min-h-11 min-w-11 items-center justify-center cursor-pointer">
+                            <input type="checkbox"
+                                :checked="allOnPageSelected"
+                                :indeterminate="someOnPageSelected"
+                                @change="toggleAllOnPage($event.target.checked)"
+                                aria-label="Select all reviews on this page"
+                                class="h-4 w-4 rounded border-slate-300 text-ocean-600 focus:ring-ocean-500 cursor-pointer">
+                        </label>
+                    @endif
+                </th>
+                <th class="px-4 py-3 w-12">#</th>
                 <th class="px-4 py-3">Guest</th>
                 <th class="px-4 py-3">Listing</th>
                 <th class="px-4 py-3">Rating</th>
@@ -28,8 +40,15 @@
                         ? trim($review->reviewable->room_name . ' · ' . optional($review->reviewable->hotel)->hotel_name, ' ·')
                         : ($review->reviewable?->hotel_name ?? $review->reviewable?->room_name ?? $review->reviewable?->activity_name ?? $review->reviewable?->name ?? '—');
                 @endphp
-                <tr class="hover:bg-ocean-50/30 transition group">
-                    <td class="px-6 py-3.5 text-[11px] font-bold text-slate-400">
+                <tr class="hover:bg-ocean-50/30 transition group" :class="selected.includes({{ $review->id }}) && 'bg-ocean-50/60'">
+                    <td class="pl-6 pr-2 py-3.5">
+                        <label class="flex min-h-11 min-w-11 items-center justify-center cursor-pointer">
+                            <input type="checkbox" value="{{ $review->id }}" x-model.number="selected" data-review-checkbox
+                                aria-label="Select review #{{ $review->id }} by {{ $review->reviewer_alias }}"
+                                class="h-4 w-4 rounded border-slate-300 text-ocean-600 focus:ring-ocean-500 cursor-pointer">
+                        </label>
+                    </td>
+                    <td class="px-4 py-3.5 text-[11px] font-bold text-slate-400">
                         {{ ($reviews->currentPage() - 1) * $reviews->perPage() + $i + 1 }}
                     </td>
                     <td class="px-6 py-3.5">
@@ -78,7 +97,7 @@
                         </span>
                     </td>
                     <td class="px-4 py-3.5">
-                        <div class="flex items-center justify-end gap-2">
+                        <div class="flex items-center justify-end gap-2" @if($loop->first) data-tour="admin-reviews-row-actions" @endif>
                             <form method="POST" action="{{ route('admin.reviews.toggle-publish', $review->id) }}">
                                 @csrf
                                 <button type="submit"
@@ -110,7 +129,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8" class="px-6 py-12 text-center text-slate-400 text-xs">
+                    <td colspan="9" class="px-6 py-12 text-center text-slate-400 text-xs">
                         No reviews match the current filters.
                     </td>
                 </tr>

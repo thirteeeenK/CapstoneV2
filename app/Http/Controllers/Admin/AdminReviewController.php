@@ -400,6 +400,51 @@ class AdminReviewController extends Controller
     }
 
     /**
+     * Apply one moderation action to several selected reviews at once.
+     */
+    public function bulk(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'action' => ['required', 'string', 'in:publish,hide,feature,unfeature,delete'],
+            'ids' => ['required', 'array', 'min:1', 'max:100'],
+            'ids.*' => ['integer', 'distinct', 'exists:reviews,id'],
+        ]);
+
+        $action = $validated['action'];
+        $reviews = Review::whereIn('id', $validated['ids'])->get();
+
+        if ($action === 'delete') {
+            DB::transaction(fn () => $reviews->each->delete());
+            // Files are removed only after the rows are gone, so a failed delete never orphans a live review.
+            $reviews->each(fn (Review $review) => app(ReviewService::class)->deleteReviewImages($review->images ?? []));
+        } else {
+            [$column, $value] = match ($action) {
+                'publish' => ['is_published', true],
+                'hide' => ['is_published', false],
+                'feature' => ['is_featured', true],
+                'unfeature' => ['is_featured', false],
+            };
+
+            DB::transaction(fn () => $reviews->each(function (Review $review) use ($column, $value): void {
+                $review->{$column} = $value;
+                $review->save();
+            }));
+        }
+
+        $count = $reviews->count();
+        $noun = $count === 1 ? 'review' : 'reviews';
+        $outcome = match ($action) {
+            'publish' => 'published',
+            'hide' => 'hidden from public',
+            'feature' => 'featured on the landing page',
+            'unfeature' => 'removed from the landing page',
+            'delete' => 'deleted',
+        };
+
+        return back()->with('success', "{$count} {$noun} {$outcome}.");
+    }
+
+    /**
      * Remove a review permanently.
      */
     public function destroy(int $id): RedirectResponse

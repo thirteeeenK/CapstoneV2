@@ -62,8 +62,6 @@ it('restricts the production CSP to an explicit allowlist instead of wildcard sc
     expect($directives['form-action'])->toBe([
         "'self'",
         'https://accounts.google.com',
-        'https://checkout.stripe.com',
-        'https://*.paymongo.com',
     ])->and($directives['script-src'])->toContain('https://challenges.cloudflare.com');
 });
 

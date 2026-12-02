@@ -16,6 +16,6 @@ class BookingPaymentRequestFactory extends Factory
     {
         return ['uuid' => (string) Str::uuid(), 'booking_id' => Booking::factory()->approved(),
             'purpose' => 'deposit', 'amount' => 300000, 'quote_amount' => 600000, 'currency' => 'PHP',
-            'gateway' => 'paymongo', 'livemode' => true, 'status' => 'creating', 'due_at' => now()->addDays(2)];
+            'gateway' => 'gotyme', 'livemode' => true, 'status' => 'creating', 'due_at' => now()->addDays(2)];
     }
 }

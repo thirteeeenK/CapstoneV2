@@ -3,6 +3,7 @@
 @section('title', 'Bookings | SunnyTrips Admin')
 
 @section('content')
+    <x-tour name="admin.bookings" context="admin" />
     <div class="pb-12 font-body"
          x-data="adminLiveList({
              base: @js(route('admin.bookings.index')),
@@ -18,7 +19,7 @@
                 <p class="text-xs sm:text-sm text-slate-500 mt-1">Verify availability, approve bookings, and manage payments.</p>
             </div>
             <div class="flex items-center gap-3 flex-wrap">
-                <a href="{{ route('admin.bookings.create') }}"
+                <a href="{{ route('admin.bookings.create') }}" data-tour="admin-bookings-create"
                    class="px-3.5 py-2 rounded-xl bg-ocean-600 hover:bg-ocean-700 text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[18px]">add</span>
                     <span>Create Booking</span>
@@ -49,7 +50,7 @@
         @endif
 
         {{-- Filters --}}
-        <form method="GET" action="{{ route('admin.bookings.index') }}" @submit.prevent="fetchResults()"
+        <form method="GET" action="{{ route('admin.bookings.index') }}" @submit.prevent="fetchResults()" data-tour="admin-bookings-filters"
               class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-4 mb-6 flex flex-col sm:flex-row gap-3">
             <div class="flex-1 relative">
                 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">search</span>
@@ -85,7 +86,7 @@
         </form>
 
         {{-- Bookings Table --}}
-        <div :class="loading ? 'opacity-60 transition-opacity' : 'transition-opacity'">
+        <div data-tour="admin-bookings-results" :class="loading ? 'opacity-60 transition-opacity' : 'transition-opacity'">
             <div x-show="error" x-cloak role="alert" class="mb-4 flex flex-wrap items-center gap-3 rounded-lg bg-rose-50 p-3 text-sm text-rose-800 dark:bg-rose-950 dark:text-rose-200"><p x-text="error" class="flex-1"></p><button type="button" @click="retryResults()" class="min-h-11 px-3 font-bold underline underline-offset-4">Retry</button></div>
             @include('admin.bookings._table', compact('bookings'))
         </div>

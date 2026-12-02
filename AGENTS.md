@@ -1,6 +1,6 @@
 # AGENTS.md
 
-SunnyTrips — Philippine travel booking capstone with an AI Decision Support System. Laravel 13 / PHP 8.5, Blade + Tailwind 3 + Alpine.js 3 + Vite 8, Pest 4, PostgreSQL + pgvector, Gemini embeddings (`text-embedding-001`), Stripe-or-simulator payments, Resend email. Windows/XAMPP dev machine.
+SunnyTrips — Philippine travel booking capstone with an AI Decision Support System. Laravel 13 / PHP 8.5, Blade + Tailwind 3 + Alpine.js 3 + Vite 8, Pest 4, PostgreSQL + pgvector, Gemini embeddings (`text-embedding-001`), GoTyme QR manual payments, Resend email. Windows/XAMPP dev machine.
 
 ## Commands
 
@@ -14,8 +14,8 @@ SunnyTrips — Philippine travel booking capstone with an AI Decision Support Sy
 
 - Local dev DB is **PostgreSQL** — `.env` and `.env.example` both ship `DB_CONNECTION = pgsql`. Tests also run on Postgres via `.env.testing` (`SunnyTripsCapstoneV2_test`, localhost:5432, creds hardcoded there) — Postgres must be running or `composer test` fails. The pgvector `vector` extension migration is pgsql-only.
 - `GEMINI_API_KEY` goes in `.env` (read via `config('services.gemini')`); `.env.example` carries the placeholder plus the `GEMINI_CHAT_MODEL` (`models/gemini-2.5-flash-lite`) / `GEMINI_JUDGE_MODEL` (`models/gemini-3.1-pro-preview`) knobs — override via env rather than hardcoding model names in services.
-- Payments go through `PaymentService` gateways: Stripe card, the local simulator, PayMongo QR Ph (sandbox outside production, live mode when `APP_ENV=production`; keys `PAYMONGO_*_SECRET_KEY` / `PAYMONGO_*WEBHOOK_SECRET`), and manual GoTyme transfer. The default card driver resolves via `config('services.payment.provider')` = `auto` | `stripe` | `simulator` (`PAYMENT_PROVIDER`). Travelers choose full payment or a 50% deposit on the pay page after admin approval (`BookingPaymentPolicy`). Keep checkout code on these services, never calling a gateway directly.
-- `database/seeders/AdminSeeder.php` uses `updateOrCreate(['email' => env('EMAIL')], ...)` — it keys the admin off the `EMAIL` env var, which is only in your local `.env` and not in `.env.example` (admin won't be created reliably elsewhere). `DatabaseSeeder` also creates user `test@example.com` / `12345678`.
+- Payments are GoTyme QR transfer only (Stripe, the simulator, and PayMongo/QR Ph were removed after the final defense). Travelers scan the QR on `booking.pay.gotyme.show`, submit their transaction reference, and an admin verifies the transfer (`GoTymePaymentService::verify`). The QR image, account name, and number are admin-editable in Settings → GoTyme payment details (`system_settings` section `gotyme`, read via `SystemSettingsService::goTymeDetails()`); an empty upload falls back to `public/images/qr_gotyme.jpg`. `PAYMENT_MODE` / `PaymentEnvironmentResolver` still separate test and live bookings. Travelers choose full payment or a 50% deposit on the pay page after admin approval (`BookingPaymentPolicy`). Old `paymongo`/`qrph`/`stripe` rows are kept as history only.
+- `database/seeders/AdminSeeder.php` only bootstraps the first admin from the `EMAIL` / `ADMIN_PASSWORD` env vars and skips when any admin already exists. Admins change their own name, sign-in email, and password in Settings → My account (`AdminSettingsController::updateAccount`). `DatabaseSeeder` also creates user `test@example.com` / `12345678`.
 
 ## Architecture
 

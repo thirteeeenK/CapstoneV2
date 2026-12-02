@@ -50,7 +50,7 @@ class BookingFactory extends Factory
             'status' => Booking::STATUS_PAID,
             'payment_status' => Booking::PAYMENT_PAID,
             'paid_at' => now(),
-            'payment_method' => 'Simulator',
+            'payment_method' => 'gotyme',
         ]);
     }
 

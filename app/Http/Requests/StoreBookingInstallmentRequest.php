@@ -18,7 +18,7 @@ class StoreBookingInstallmentRequest extends FormRequest
     {
         return [
             'purpose' => ['required', Rule::in(['full', 'deposit', 'balance'])],
-            'gateway' => ['required', Rule::in(['paymongo', 'stripe', 'qrph', 'gotyme'])],
+            'gateway' => ['required', Rule::in(['gotyme'])],
         ];
     }
 }

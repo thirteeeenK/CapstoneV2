@@ -4,13 +4,12 @@ use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\BookingPaymentRequest;
 use App\Models\BookingPaymentTransaction;
-use App\Models\QrphPaymentAttempt;
-use App\Services\Payment\BookingPaymentAccountingService;
 use App\Services\Payment\BookingPaymentPolicy;
 use App\Services\Payment\GoTymePaymentService;
 use App\Services\Payment\InstallmentPaymentService;
 use App\Services\Payment\PaymentEnvironmentResolver;
 use App\Services\Payment\PaymentGatewayException;
+use App\Services\SystemSettingsService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
@@ -20,16 +19,7 @@ beforeEach(function () {
     $this->travelTo(Carbon::parse('2026-10-16 21:12:00', 'Asia/Manila'));
     Notification::fake();
     Http::preventStrayRequests();
-    config([
-        'system_settings.payments.installments_enabled' => true,
-        'services.stripe.secret_key' => 'sk_live_must_not_be_used_locally',
-        'services.stripe.test_secret_key' => 'sk_test_flexible',
-        'services.stripe.test_webhook_secret' => 'flexible_stripe_signing',
-        'services.qrph.secret_key' => 'sk_test_flexible',
-        'services.qrph.webhook_secret' => 'flexible_test_signing',
-        'services.paymongo.secret_key' => 'sk_live_must_not_be_used_locally',
-        'services.paymongo.webhook_secret' => 'flexible_live_signing',
-    ]);
+    config(['system_settings.payments.installments_enabled' => true]);
 });
 
 function flexiblePaymentBooking(?string $roomDate = null, ?string $tripDate = null): Booking
@@ -124,48 +114,16 @@ test('local mode is always test despite a forged live selection and live configu
     }
 });
 
-test('local PayMongo and QR Ph requests use only sandbox keys and complete separate deposits and balances', function (string $gateway) {
-    $booking = flexiblePaymentBooking();
-    installmentHttpFake();
-    $service = app(InstallmentPaymentService::class);
-    foreach (['deposit', 'balance'] as $purpose) {
-        $request = $service->prepare($booking->fresh(), $purpose, $gateway);
-        $service->start($request);
-        $attempt = QrphPaymentAttempt::latest('id')->firstOrFail();
-        expect($attempt)->amount->toBe(425000)->livemode->toBeFalse();
-        [$body, $headers] = confirmInstallmentQr($attempt, 'evt_flexible_'.$gateway.'_'.$purpose);
-        $this->call('POST', '/webhook/payment/'.$gateway, [], [], [], $headers, $body)->assertOk();
-    }
-    expect($booking->fresh()->payment_status)->toBe('paid');
-    Http::assertSent(fn ($request) => $request->hasHeader('Authorization', 'Basic '.base64_encode('sk_test_flexible:')));
-    Http::assertNotSent(fn ($request) => $request->hasHeader('Authorization', 'Basic '.base64_encode('sk_live_must_not_be_used_locally:')));
-    expect(app(BookingPaymentAccountingService::class)->collectedBetween(now()->startOfDay(), now()->endOfDay()))->toBe(0.0);
-})->with(['paymongo', 'qrph']);
-
-test('local Stripe uses its test key for each installment and validates provider mode', function () {
-    $booking = flexiblePaymentBooking();
-    $service = app(InstallmentPaymentService::class);
-    Http::fake(['api.stripe.com/v1/checkout/sessions' => Http::response(['id' => 'cs_test_flexible', 'url' => 'https://checkout.stripe.com/c/pay/cs_test_flexible'])]);
-    $request = $service->prepare($booking, 'deposit', 'stripe');
-    $service->start($request);
-    Http::assertSent(fn ($http) => $http->hasHeader('Authorization', 'Basic '.base64_encode('sk_test_flexible:')) && $http['line_items[0][price_data][unit_amount]'] === 425000);
-    $event = ['reference' => 'cs_test_flexible', 'payment_id' => 'pi_flexible', 'amount' => 425000, 'currency' => 'PHP', 'livemode' => true, 'payment_request_uuid' => $request->uuid];
-    expect(fn () => $service->stripeReceipt($request->fresh(), $event))->toThrow(PaymentGatewayException::class);
-    $service->stripeReceipt($request->fresh(), array_replace($event, ['livemode' => false]));
-    expect($booking->fresh()->deposit_secured_at)->not->toBeNull();
-    $balance = $service->prepare($booking->fresh(), 'balance', 'stripe');
-    expect($balance)->amount->toBe(425000)->livemode->toBeFalse();
-});
-
-test('local manual GoTyme hides real bank instructions and credits only simulated verified money', function () {
-    config(['services.gotyme.account_number' => 'DO_NOT_EXPOSE_REAL_BANK', 'services.gotyme.qr_image' => 'real-bank-qr.jpg']);
+test('local manual GoTyme shows the configured QR with a test-mode warning and credits only simulated verified money', function () {
+    app(SystemSettingsService::class)->save('gotyme', ['account_name' => 'SunnyTrips Test Account', 'account_number' => '0123 4567 8901'], 0, settingsAdmin());
     $booking = flexiblePaymentBooking();
     $service = app(InstallmentPaymentService::class);
     foreach (['deposit', 'balance'] as $purpose) {
         $request = $service->prepare($booking->fresh(), $purpose, 'gotyme');
         $service->start($request);
         $this->actingAs($booking->user)->get(route('booking.pay.gotyme.show', $booking->booking_code))->assertOk()
-            ->assertSee('GoTyme test submission')->assertSee('do not send real money')->assertDontSee('DO_NOT_EXPOSE_REAL_BANK')->assertDontSee('real-bank-qr.jpg');
+            ->assertSee('Test mode: do not send real money')->assertSee('SunnyTrips Test Account')->assertSee('0123 4567 8901')
+            ->assertSee(asset(SystemSettingsService::DEFAULT_GOTYME_QR), false);
         $payment = app(GoTymePaymentService::class)->submit($booking->fresh(), 'TEST-'.$purpose, '4250.00');
         app(GoTymePaymentService::class)->verify($booking->fresh(), $payment->id, '4250.00', settingsAdmin());
     }
@@ -174,31 +132,22 @@ test('local manual GoTyme hides real bank instructions and credits only simulate
     Http::assertNothingSent();
 });
 
-test('missing local sandbox keys never fall back to configured live keys', function () {
-    config(['services.qrph.secret_key' => '', 'services.stripe.test_secret_key' => null]);
+test('retired gateways cannot open an installment collection', function (string $gateway) {
     $booking = flexiblePaymentBooking();
-    foreach (['paymongo', 'qrph', 'stripe'] as $gateway) {
-        expect(fn () => app(InstallmentPaymentService::class)->prepare($booking, 'deposit', $gateway))->toThrow(PaymentGatewayException::class);
-    }
+    expect(fn () => app(InstallmentPaymentService::class)->prepare($booking, 'deposit', $gateway))->toThrow(PaymentGatewayException::class);
     expect(BookingPaymentRequest::count())->toBe(0);
+    $this->actingAs($booking->user)->post(route('booking.installment.store', $booking->booking_code), ['purpose' => 'deposit', 'gateway' => $gateway])
+        ->assertSessionHasErrors('gateway');
+    expect(app(InstallmentPaymentService::class)->gatewayOptions($booking))->toHaveKeys(['gotyme'])->toHaveCount(1);
     Http::assertNothingSent();
-});
+})->with(['paymongo', 'qrph', 'stripe']);
 
-test('legacy local checkout also uses test credentials and stamps its payment mode', function () {
-    $booking = Booking::factory()->approved()->for(onboardedUser())->create();
-    installmentHttpFake();
-    $this->actingAs($booking->user)->post(route('booking.pay.process', $booking->booking_code), ['gateway' => 'paymongo'])->assertRedirect();
-    expect(QrphPaymentAttempt::firstOrFail()->livemode)->toBeFalse();
-    expect($booking->fresh()->payment_environment)->toBe('test');
-    Http::assertNotSent(fn ($request) => $request->hasHeader('Authorization', 'Basic '.base64_encode('sk_live_must_not_be_used_locally:')));
-});
-
-test('production approvals resolve live and sandbox methods cannot credit their reservations', function () {
+test('production approvals resolve live and only GoTyme can collect their reservations', function () {
     $this->app->instance('env', 'production');
     $booking = flexiblePaymentBooking(null, '2026-11-01');
     expect($booking->payment_environment)->toBe('live');
-    expect(app(InstallmentPaymentService::class)->gatewayOptions($booking)['paymongo']['enabled'])->toBeTrue();
-    expect(fn () => app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'qrph'))->toThrow(PaymentGatewayException::class);
+    expect(app(InstallmentPaymentService::class)->gatewayOptions($booking)['gotyme']['enabled'])->toBeTrue();
+    expect(app(InstallmentPaymentService::class)->prepare($booking, 'deposit', 'gotyme')->livemode)->toBeTrue();
 });
 
 test('local correction previews without writes and applies repeat safely without resetting deadlines', function () {

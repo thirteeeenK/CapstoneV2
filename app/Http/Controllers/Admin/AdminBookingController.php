@@ -768,7 +768,7 @@ class AdminBookingController extends Controller
     }
 
     /**
-     * Manually mark a booking as paid (simulator/manual fallback).
+     * Manually mark a booking as paid (manual GoTyme or offline fallback).
      */
     public function allocatePaymentReceipt(Request $request, int $id)
     {

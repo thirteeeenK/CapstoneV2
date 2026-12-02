@@ -44,6 +44,10 @@ class UpdateSystemSettingsRequest extends FormRequest
                 'undated_balance_days' => ['required', 'integer', 'between:1,90'],
                 'service_cutoff_hours' => ['required', 'integer', 'between:1,72'],
             ],
+            'gotyme' => [
+                'account_name' => ['required', 'string', 'max:120'],
+                'account_number' => ['required', 'string', 'max:40', 'regex:/^[0-9 -]+$/'],
+            ],
             'lucky' => [
                 'daily_attempts' => ['required', 'integer', 'between:1,100'],
             ],
@@ -88,11 +92,26 @@ class UpdateSystemSettingsRequest extends FormRequest
                 $rules["values.schedule.$day.closes"] = ['nullable', 'date_format:H:i'];
             }
         }
+        if ($section === 'gotyme') {
+            $rules['qr_image_file'] = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'];
+            $rules['remove_qr_image'] = ['nullable', 'boolean'];
+        }
         if ($section === 'notifications') {
             $rules['values.admin_ids.*'] = ['integer', 'distinct', Rule::exists('admins', 'id')];
         }
 
         return $rules;
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'values.account_number.regex' => 'The GoTyme account number may only contain digits, spaces, and dashes.',
+            'qr_image_file.image' => 'The GoTyme QR must be a JPG, PNG, or WebP image.',
+            'qr_image_file.mimes' => 'The GoTyme QR must be a JPG, PNG, or WebP image.',
+            'qr_image_file.max' => 'The GoTyme QR image may not be larger than 2 MB.',
+        ];
     }
 
     /** @return array<callable> */

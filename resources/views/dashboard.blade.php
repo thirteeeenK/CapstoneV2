@@ -1,4 +1,5 @@
 <x-frontend.layout title="My Dashboard — SunnyTrips">
+    <x-tour name="traveler.dashboard" />
     <div class="py-5 sm:py-8 lg:py-10 bg-sand-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-slate-100 min-h-screen relative overflow-hidden">
 
         {{-- Background Soft Ambient Mesh Glows --}}

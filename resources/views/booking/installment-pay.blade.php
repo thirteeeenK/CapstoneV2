@@ -47,8 +47,8 @@
                             </label>
                         @endforeach
                     </fieldset>
-                    <p class="text-sm text-slate-600 dark:text-slate-300">{{ $booking->payment_environment === 'test' ? 'Sandbox booking: use test payment details only. These transactions do not count as real collections.' : 'Live booking: use PayMongo, verified manual GoTyme, or Stripe configured with live keys. Sandbox methods require a separate test booking.' }}</p>
-                    <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">PayMongo and Stripe confirm payments automatically. Manual GoTyme payments require staff verification. Contact support for cancellation and refund terms before paying.</p>
+                    <p class="text-sm text-slate-600 dark:text-slate-300">{{ $booking->payment_environment === 'test' ? 'Test booking: do not send real money. These transactions do not count as real collections.' : 'Pay by GoTyme QR transfer, then submit your transaction reference for staff verification.' }}</p>
+                    <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">GoTyme payments are credited after staff verify your transfer. Contact support for cancellation and refund terms before paying.</p>
                     <button type="submit" class="min-h-11 w-full rounded-xl bg-ocean-700 p-3 font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ocean-700">Continue to payment</button>
                 </form>
             @endif

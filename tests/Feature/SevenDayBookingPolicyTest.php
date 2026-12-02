@@ -145,8 +145,7 @@ test('checkout rechecks a room basket that became too close overnight', function
     expect($cart->fresh())->not->toBeNull();
 });
 
-test('forged deposits fail for every gateway without creating provider requests', function (string $gateway) {
-    config(['services.qrph.secret_key' => 'sk_test_boundary', 'services.stripe.test_secret_key' => 'sk_test_boundary']);
+test('forged deposits fail without creating payment requests', function (string $gateway) {
     $booking = datedPolicyRequest('2026-10-24');
     $booking->forceFill(['status' => 'approved', 'approved_at' => now(), ...app(BookingPaymentPolicy::class)->approvalData($booking)])->save();
 
@@ -156,7 +155,7 @@ test('forged deposits fail for every gateway without creating provider requests'
 
     expect(BookingPaymentRequest::count())->toBe(0);
     Http::assertNothingSent();
-})->with(['paymongo', 'stripe', 'qrph', 'gotyme']);
+})->with(['gotyme']);
 
 test('new admin room requests enforce the prospective two day minimum', function (int $days, bool $accepted) {
     $user = onboardedUser();

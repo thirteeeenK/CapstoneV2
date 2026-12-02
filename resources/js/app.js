@@ -186,3 +186,6 @@ Alpine.data('dateRangePicker', (config = {}) => ({
 }));
 
 Alpine.start();
+
+// Guided page tours load after Alpine so their targets have rendered.
+import('./tours/index.js');
