@@ -9,7 +9,7 @@ const step = (element, title, description, side) => ({
     popover: { title, description, ...(side ? { side } : {}) },
 });
 
-const replay = step('[data-tour-trigger]', 'Need this again?', 'Select “Take a tour” any time to replay these tips on this page.', 'top');
+const replay = step('[data-tour-trigger]', 'Need this again?', 'Select “Take a tour” any time to replay these tips on this page.');
 
 export const tours = [
     {

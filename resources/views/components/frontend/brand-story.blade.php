@@ -2,12 +2,12 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-16 items-center">
             
-            {{-- Left Column: About & Image --}}
+            {{-- Left Column: Brand Philosophy & Image --}}
             <div class="lg:col-span-5 space-y-8 reveal-on-scroll">
                 <div class="text-center lg:text-left">
-                    <span class="font-label text-primary font-bold tracking-[0.2em] text-xs uppercase mb-3 block">ABOUT SUNNYTRIPS</span>
+                    <span class="font-label text-primary font-bold tracking-[0.2em] text-xs uppercase mb-3 block">OUR PHILOSOPHY</span>
                     <h2 class="font-headline text-3xl md:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
-                        We match you with stays and activities that fit your budget and travel style.
+                        We don't just book trips; we architect memories.
                     </h2>
                 </div>
                 <div class="aspect-[4/3] rounded-2xl overflow-hidden shadow-sm bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60">

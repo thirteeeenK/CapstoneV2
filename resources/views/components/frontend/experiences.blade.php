@@ -37,10 +37,11 @@
             <div class="max-w-2xl space-y-3 mx-auto md:mx-0">
                 <h2
                     class="font-headline text-2xl sm:text-3xl md:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
-                    Activities & Tours
+                    Unforgettable Island Adventures
                 </h2>
                 <p class="text-slate-600 dark:text-slate-400 text-[11px] sm:text-xs md:text-sm leading-relaxed max-w-xl font-body mx-auto md:mx-0">
-                    Tours, water sports and local activities you can add to your trip.
+                    Immerse yourself in authentic local activities across our island sanctuaries—from scuba diving in
+                    crystal reefs to sunset sailing and mountain treks.
                 </p>
             </div>
 
@@ -290,7 +291,7 @@
                                         <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
                                     </a>
                                 @else
-                                    <span class="w-full py-2 px-3 text-center text-xs font-bold text-slate-400 dark:text-slate-500">No destination assigned</span>
+                                    <span class="w-full py-2 px-3 text-center text-xs font-bold text-slate-400 dark:text-slate-500">Curated</span>
                                 @endif
                             </div>
 
@@ -543,7 +544,7 @@
                     <a :href="'/destinations/' + previewActivity.destination_id"
                         class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-sky-700 hover:from-sky-700 hover:to-sky-800 text-white font-bold text-xs shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2">
                         <span class="material-symbols-outlined text-[18px]">explore</span>
-                        <span>View destination</span>
+                        <span>Discover Sanctuary & Book</span>
                     </a>
                 </template>
             </div>

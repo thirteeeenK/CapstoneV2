@@ -12,39 +12,91 @@
     }
 }
 
-/* Guided tours (driver.js): match the SunnyTrips palette and type scale. */
+/* Guided tours (driver.js): SunnyTrips-styled popover, decorated in resources/js/tours/index.js. */
 @layer components {
     .sunnytrips-tour.driver-popover {
-        @apply max-w-sm rounded-2xl border border-ocean-100 bg-white p-5 font-body text-ink-700 shadow-xl shadow-ocean-900/15;
+        @apply relative w-[min(22rem,calc(100vw-2rem))] max-w-none rounded-3xl border border-ocean-100 bg-white px-5 pb-5 pt-6 font-body text-ink-700 shadow-2xl shadow-ocean-900/25;
+    }
+    .sunnytrips-tour-progress {
+        @apply absolute inset-x-0 top-0 h-1.5 overflow-hidden rounded-t-3xl bg-ocean-50;
+    }
+    .sunnytrips-tour-progress > span {
+        @apply block h-full rounded-r-full bg-gradient-to-r from-ocean-400 to-ocean-600 transition-all duration-500;
+    }
+    .sunnytrips-tour-header {
+        @apply mb-3 flex items-center gap-2.5 pr-8;
+    }
+    .sunnytrips-tour-badge {
+        @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-ocean-50 to-ocean-100 text-ocean-600 ring-1 ring-ocean-200/70;
+    }
+    .sunnytrips-tour-badge .material-symbols-outlined {
+        font-size: 20px;
+    }
+    .sunnytrips-tour-label {
+        @apply font-label text-[11px] font-extrabold uppercase tracking-[0.18em] text-ocean-700;
+    }
+    .sunnytrips-tour-count {
+        @apply ml-auto rounded-full bg-sand-100 px-2.5 py-1 font-label text-[11px] font-bold text-ink-500;
     }
     .sunnytrips-tour .driver-popover-title {
-        @apply font-headline text-base font-bold leading-snug text-ink-900;
+        @apply font-headline text-lg font-bold leading-snug tracking-tight text-ink-900;
     }
     .sunnytrips-tour .driver-popover-description {
         @apply mt-1.5 font-body text-sm leading-relaxed text-ink-600;
     }
-    .sunnytrips-tour .driver-popover-progress-text {
-        @apply font-label text-xs font-semibold text-ink-400;
-    }
     .sunnytrips-tour .driver-popover-footer {
-        @apply mt-4 gap-2;
+        @apply mt-5 gap-2 border-t border-sand-200 pt-4;
+    }
+    .sunnytrips-tour .driver-popover-navigation-btns {
+        @apply flex w-full justify-end gap-2;
     }
     .sunnytrips-tour .driver-popover-footer button {
-        @apply min-h-10 rounded-xl border px-4 py-2 font-label text-xs font-bold shadow-none transition;
+        @apply inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 py-2 font-label text-xs font-bold shadow-none transition;
         text-shadow: none;
     }
+    .sunnytrips-tour .driver-popover-footer button .material-symbols-outlined {
+        font-size: 16px;
+    }
     .sunnytrips-tour .driver-popover-prev-btn {
-        @apply border-ink-200 bg-white text-ink-600 hover:bg-ink-50;
+        @apply border-sand-200 bg-white text-ink-600 hover:border-ink-200 hover:bg-sand-50;
     }
     .sunnytrips-tour .driver-popover-next-btn {
-        @apply border-ocean-600 bg-ocean-600 text-white hover:bg-ocean-700;
+        @apply border-transparent bg-gradient-to-br from-ocean-500 to-ocean-700 text-white shadow-md shadow-ocean-600/30 hover:from-ocean-600 hover:to-ocean-800;
+    }
+    .sunnytrips-tour .driver-popover-footer button:focus-visible,
+    .sunnytrips-tour .driver-popover-close-btn:focus-visible {
+        @apply outline outline-2 outline-offset-2 outline-ocean-600;
     }
     .sunnytrips-tour .driver-popover-close-btn {
-        @apply h-9 w-9 text-ink-400 hover:text-ink-700;
+        @apply right-3 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-400 transition hover:bg-sand-100 hover:text-ink-700;
+    }
+    .sunnytrips-tour .driver-popover-close-btn .material-symbols-outlined {
+        font-size: 18px;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .sunnytrips-tour.driver-popover {
+            animation: sunnytrips-tour-in 220ms ease-out;
+        }
+    }
+    @keyframes sunnytrips-tour-in {
+        from { opacity: 0; transform: translateY(6px) scale(0.98); }
+        to { opacity: 1; transform: none; }
     }
 
     .dark .sunnytrips-tour.driver-popover {
-        @apply border-slate-700 bg-slate-900 text-slate-200;
+        @apply border-slate-700 bg-slate-900 text-slate-200 shadow-black/50;
+    }
+    .dark .sunnytrips-tour-progress {
+        @apply bg-slate-800;
+    }
+    .dark .sunnytrips-tour-badge {
+        @apply from-ocean-900 to-ocean-800 text-ocean-200 ring-ocean-700;
+    }
+    .dark .sunnytrips-tour-label {
+        @apply text-ocean-300;
+    }
+    .dark .sunnytrips-tour-count {
+        @apply bg-slate-800 text-slate-400;
     }
     .dark .sunnytrips-tour .driver-popover-title {
         @apply text-slate-100;
@@ -52,8 +104,14 @@
     .dark .sunnytrips-tour .driver-popover-description {
         @apply text-slate-300;
     }
+    .dark .sunnytrips-tour .driver-popover-footer {
+        @apply border-slate-800;
+    }
     .dark .sunnytrips-tour .driver-popover-prev-btn {
-        @apply border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700;
+        @apply border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700;
+    }
+    .dark .sunnytrips-tour .driver-popover-close-btn {
+        @apply text-slate-400 hover:bg-slate-800 hover:text-slate-100;
     }
     .dark .sunnytrips-tour .driver-popover-arrow-side-left { border-left-color: theme('colors.slate.900'); }
     .dark .sunnytrips-tour .driver-popover-arrow-side-right { border-right-color: theme('colors.slate.900'); }

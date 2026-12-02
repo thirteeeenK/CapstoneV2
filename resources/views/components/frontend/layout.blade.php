@@ -76,7 +76,8 @@
             <x-frontend.navbar />
         @endauth
     @endunless
-    
+    @php(\Illuminate\Support\Facades\View::share('tourPage', null))
+
     <main class="{{ (!($hideNavFooter ?? false) && Auth::check()) ? 'md:ms-64 transition-all duration-300' : '' }}">
         {{ $slot }}
     </main>

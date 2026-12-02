@@ -27,6 +27,16 @@
         {{-- Right Cluster: Theme, Cart, Auth Buttons & Mobile Hamburger --}}
         <div class="flex items-center gap-1.5 sm:gap-3">
             <x-frontend.theme-toggle />
+            {{-- Replays the guided tour for pages that have one (set by <x-tour>) --}}
+            @if (! empty($tourPage))
+                <button type="button" data-tour-trigger
+                    onclick="window.SunnyTour && window.SunnyTour.start(@js($tourPage))"
+                    title="Take a tour of this page" aria-label="Take a tour of this page"
+                    class="inline-flex items-center gap-1.5 min-h-10 p-2 lg:px-3.5 text-slate-700 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-300 hover:bg-white/60 dark:hover:bg-slate-800/80 rounded-xl sm:rounded-full transition border border-transparent hover:border-white/60 dark:hover:border-slate-700 font-bold text-sm cursor-pointer">
+                    <span class="material-symbols-outlined text-[22px]" aria-hidden="true">tour</span>
+                    <span class="hidden lg:inline">Take a tour</span>
+                </button>
+            @endif
             {{-- Basket Trigger --}}
             <button onclick="window.dispatchEvent(new CustomEvent('open-cart-drawer'))" title="View Trip Basket"
                 aria-label="View Trip Basket"

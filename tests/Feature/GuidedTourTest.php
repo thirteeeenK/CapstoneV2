@@ -2,15 +2,17 @@
 
 use App\Models\Booking;
 use App\Models\DestinationModel;
+use App\Models\HotelModel;
 use Illuminate\Testing\TestResponse;
 
-/** The tour marker the JS runner reads, plus the replay button. */
+/** The tour marker the JS runner reads, plus exactly one replay button. */
 function assertTourPage(TestResponse $response, string $tour): void
 {
     $response->assertOk()
         ->assertSee('data-tour-page="'.$tour.'"', false)
-        ->assertSee('data-tour-trigger', false)
         ->assertSee('Take a tour');
+
+    expect(substr_count($response->getContent(), 'data-tour-trigger'))->toBe(1);
 }
 
 test('traveler pages render their guided tour and its anchors', function () {
@@ -29,6 +31,12 @@ test('traveler pages render their guided tour and its anchors', function () {
     $this->post(route('booking.pay.gotyme', $booking->booking_code));
     assertTourPage($this->get(route('booking.pay.gotyme.show', $booking->booking_code)), 'traveler.gotyme');
     assertTourPage($this->get(route('trip-planner.index')), 'traveler.planner');
+});
+
+test('guests get the tour button in the top navbar', function () {
+    $hotel = HotelModel::factory()->create();
+
+    assertTourPage($this->get(route('hotels.show', $hotel->id)), 'traveler.hotel');
 });
 
 test('admin pages render their guided tour', function (string $route, string $tour) {

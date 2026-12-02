@@ -34,7 +34,7 @@
                 <h2 class="font-headline text-3xl md:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
                     What Our Guests Say</h2>
                 <p class="mt-4 text-slate-500 dark:text-slate-400 text-xs md:text-sm leading-relaxed">
-                    Guest reviews from SunnyTrips bookings, analyzed with AI sentiment analysis.
+                    Honest guest feedback from SunnyTrips journeys — analyzed with AI-assisted sentiment analysis model.
                 </p>
             </div>
 

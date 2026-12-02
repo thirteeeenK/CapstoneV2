@@ -130,13 +130,15 @@
                 <span class="font-label text-[11px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Appearance</span>
                 <x-frontend.theme-toggle />
             </div>
-            {{-- Replays the guided tour for pages that have one --}}
-            <button type="button" x-data="{ hasTour: false }" x-init="hasTour = !!document.querySelector('[data-tour-page]')" x-show="hasTour" x-cloak style="display: none;"
-                @click="window.SunnyTour?.start(document.querySelector('[data-tour-page]').dataset.tourPage)"
-                class="w-full flex items-center justify-center gap-2.5 px-3 py-2.5 min-h-11 rounded-xl text-xs font-bold text-ocean-700 dark:text-ocean-200 bg-ocean-50/80 dark:bg-ocean-950/50 hover:bg-ocean-100 dark:hover:bg-ocean-900 border border-ocean-200/80 dark:border-ocean-900/60 transition-all cursor-pointer">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tour</span>
-                <span>Take a tour of this page</span>
-            </button>
+            {{-- Replays the guided tour for pages that have one (set by <x-tour>) --}}
+            @if (! empty($tourPage))
+                <button type="button" data-tour-trigger
+                    onclick="window.SunnyTour && window.SunnyTour.start(@js($tourPage))"
+                    class="w-full flex items-center justify-center gap-2.5 px-3 py-2.5 min-h-11 rounded-xl text-xs font-bold text-ocean-700 dark:text-ocean-200 bg-ocean-50/80 dark:bg-ocean-950/50 hover:bg-ocean-100 dark:hover:bg-ocean-900 border border-ocean-200/80 dark:border-ocean-900/60 transition-all cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tour</span>
+                    <span>Take a tour of this page</span>
+                </button>
+            @endif
             {{-- Logout Form Button positioned at lower left --}}
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
