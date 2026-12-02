@@ -14,7 +14,7 @@
             $message = 'Your account has been permanently banned.';
 
             if (!empty($suspended['banned_at'])) {
-                $message .= ' Suspended on ' . $suspended['banned_at'] . '.';
+                $message .= ' Banned on ' . $suspended['banned_at'] . '.';
             }
 
             if (!empty($suspended['reason'])) {
@@ -25,9 +25,9 @@
 @endphp
 
 <x-error-page
-    code="SUS"
+    code="403"
     subtitle="Account Restricted"
-    title="Your account has been suspended"
+    :title="! $suspended ? 'Your account is restricted' : ($suspended['level'] === 'temporary' ? 'Your account is suspended' : 'Your account has been banned')"
     :message="$message"
     icon="block"
     theme="coral"

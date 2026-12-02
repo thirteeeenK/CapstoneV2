@@ -12,7 +12,7 @@
         <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <h1 class="text-xl font-bold text-slate-900">Transfers & Add-ons</h1>
-                <p class="text-xs text-slate-500 mt-1">Manage destination Add-ons and Transfer Related</p>
+                <p class="text-xs text-slate-500 mt-1">Manage add-ons and transfers for each destination.</p>
             </div>
             <a href="{{ route('admin.addons.create') }}" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-md bg-ocean-600 hover:bg-ocean-700 text-white text-xs font-semibold shadow-sm transition-colors self-start sm:self-auto">
                 <span class="material-symbols-outlined text-[16px]">add</span>

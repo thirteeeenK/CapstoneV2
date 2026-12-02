@@ -20,10 +20,10 @@
                     <span>Smart Travel Generator</span>
                 </div> --}}
                 <h1 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-slate-100 font-headline tracking-tight">
-                    Instant Random Itineraries
+                    Random Trip Generator
                 </h1>
                 <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-body leading-relaxed">
-                    Generate an instant, curated trip package — hotel stay and experiences matched to your budget and
+                    Get a random trip — a hotel stay plus activities — within your budget and
                     travel preferences.
                 </p>
             </div>
@@ -484,7 +484,7 @@
                                 <button type="button" x-show="itinerary.offer" @click="planSchedule()" :disabled="loading || planning"
                                     class="inline-flex items-center gap-2 px-4 sm:px-5 py-3.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition cursor-pointer disabled:opacity-60">
                                     <span class="material-symbols-outlined text-[16px]">route</span>
-                                    <span x-text="planning ? 'Opening planner…' : 'Check daily schedule'"></span>
+                                    <span x-text="planning ? 'Opening planner…' : 'View in Trip Planner'"></span>
                                 </button>
                                 <button type="button" @click="acceptItinerary()" :disabled="loading || accepting"
                                     class="inline-flex items-center gap-2 px-5 sm:px-6 py-3.5 rounded-xl bg-ocean-600 hover:bg-ocean-500 text-white font-bold text-xs shadow-md shadow-ocean-600/30 transition cursor-pointer disabled:opacity-60">
@@ -495,7 +495,7 @@
                                     <template x-if="!accepting">
                                         <span class="material-symbols-outlined text-[16px]">shopping_cart</span>
                                     </template>
-                                    <span x-text="accepting ? 'Claiming your trip…' : 'Claim This Trip'"></span>
+                                    <span x-text="accepting ? 'Adding to Trip Basket…' : 'Add to Trip Basket'"></span>
                                 </button>
                             </div>
                         </div>

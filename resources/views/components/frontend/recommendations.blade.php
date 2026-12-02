@@ -42,7 +42,7 @@
     <div
         class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 border-b border-slate-100 dark:border-slate-800 pb-6">
 
-        {{-- Header Mode Tabs: AI Recommendations vs Default Listings vs Tour Packages --}}
+        {{-- Header Mode Tabs: AI Recommendations vs All Listings vs Tour Packages --}}
         <div class="space-y-3 lg:min-h-[72px]">
             <div class="inline-flex flex-wrap items-center gap-1 p-1 sm:gap-1.5 sm:p-1.5 bg-slate-100/80 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700">
                 <button type="button" @click="mode = 'ai'"
@@ -59,7 +59,7 @@
                     :class="mode === 'default' ? 'bg-gradient-to-r from-sky-500 to-sky-600 text-white font-extrabold shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 font-semibold'"
                     class="px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-xs transition-colors duration-150 flex items-center gap-1.5 sm:gap-2 cursor-pointer">
                     <span class="material-symbols-outlined text-[16px] sm:text-[18px]">travel_explore</span>
-                    <span>Default Listings</span>
+                    <span>All Listings</span>
                 </button>
 
                 <button type="button" @click="mode = 'packages'"
@@ -71,9 +71,9 @@
             </div>
 
             <p class="text-slate-500 dark:text-slate-400 text-[11px] sm:text-xs font-body max-w-xl sm:h-5 flex items-center">
-                <span x-show="mode === 'ai'" x-cloak>Top 5 sanctuary stays and top 5 experiences matched to your preference profile.</span>
-                <span x-show="mode === 'default'" x-cloak>Popular island highlights across top destinations.</span>
-                <span x-show="mode === 'packages'" x-cloak>Curated all-inclusive island tour packages combining stays, transfers, and activities.</span>
+                <span x-show="mode === 'ai'" x-cloak>Top 5 hotels and top 5 activities that match your travel preferences.</span>
+                <span x-show="mode === 'default'" x-cloak>Popular hotels and activities across our destinations.</span>
+                <span x-show="mode === 'packages'" x-cloak>Tour packages that combine hotel stays, transfers and activities.</span>
             </p>
         </div>
 
@@ -94,7 +94,7 @@
                         class="flex flex-wrap items-center gap-1.5 max-w-full p-1.5 bg-slate-100/80 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700">
                         <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider pl-2.5 pr-1 shrink-0 flex items-center gap-1.5 select-none">
                             <span class="material-symbols-outlined text-[15px] text-slate-400 dark:text-slate-500">filter_alt</span>
-                            <span>Sanctuary:</span>
+                            <span>Destination:</span>
                         </span>
                         @foreach($aiRecommendations as $item)
                             @php $dest = $item['destination']; @endphp
@@ -114,7 +114,7 @@
                         class="flex flex-wrap items-center gap-1.5 max-w-full p-1.5 bg-slate-100/80 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700">
                         <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider pl-2.5 pr-1 shrink-0 flex items-center gap-1.5 select-none">
                             <span class="material-symbols-outlined text-[15px] text-slate-400 dark:text-slate-500">filter_alt</span>
-                            <span>Sanctuary:</span>
+                            <span>Destination:</span>
                         </span>
                         @foreach($defaultRecommendations as $item)
                             @php $dest = $item['destination']; @endphp
@@ -134,7 +134,7 @@
                         class="flex flex-wrap items-center gap-1.5 max-w-full p-1.5 bg-slate-100/80 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700">
                         <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider pl-2.5 pr-1 shrink-0 flex items-center gap-1.5 select-none">
                             <span class="material-symbols-outlined text-[15px] text-slate-400 dark:text-slate-500">filter_alt</span>
-                            <span>Sanctuary:</span>
+                            <span>Destination:</span>
                         </span>
                         @foreach($defaultRecommendations as $item)
                             @php $dest = $item['destination']; @endphp
@@ -157,7 +157,7 @@
             <div class="p-8 text-center bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
                 <span class="material-symbols-outlined text-4xl text-sky-500">auto_awesome</span>
                 <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">No AI Recommendations available yet.</p>
-                <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">Complete your travel preferences quiz to get tailored recommendations.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">Set your travel preferences to get personalized recommendations.</p>
                 <a href="{{ route('onboarding.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 text-white font-bold text-xs shadow-sm hover:bg-sky-700 transition-colors">
                     Take Quiz Now
                 </a>
@@ -177,7 +177,7 @@
                                 <div class="flex items-center gap-2 min-w-0">
                                     <span class="material-symbols-outlined text-sky-600 text-[22px] shrink-0">hotel</span>
                                     <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100 font-headline">
-                                        Top {{ $hotels->count() }} Recommended Sanctuary Stays in {{ $dest->name }}
+                                        Top {{ $hotels->count() }} Recommended Hotels in {{ $dest->name }}
                                     </h3>
                                 </div>
                                 <span class="shrink-0 whitespace-nowrap text-[11px] font-bold text-sky-700 dark:text-sky-100 bg-sky-50 dark:bg-sky-950/60 px-3 py-1 rounded-full border border-sky-200 dark:border-sky-800">
@@ -243,7 +243,7 @@
 
                                         <div class="p-4 pt-0">
                                                 <span class="w-full py-2.5 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 group-hover:bg-sky-600 text-slate-700 dark:text-slate-300 group-hover:text-white font-bold text-xs transition-all duration-300 flex items-center justify-between border border-slate-200 dark:border-slate-700 group-hover:border-sky-600">
-                                                <span>View Sanctuary</span>
+                                                <span>View Hotel</span>
                                                 <span class="material-symbols-outlined text-[15px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
                                             </span>
                                         </div>
@@ -260,11 +260,11 @@
                                 <div class="flex items-center gap-2 min-w-0">
                                     <span class="material-symbols-outlined text-emerald-600 text-[22px] shrink-0">explore</span>
                                     <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100 font-headline">
-                                        Top {{ $activities->count() }} Must-Try Experiences in {{ $dest->name }}
+                                        Top {{ $activities->count() }} Recommended Activities in {{ $dest->name }}
                                     </h3>
                                 </div>
                                 <span class="shrink-0 whitespace-nowrap text-[11px] font-bold text-emerald-700 dark:text-emerald-100 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
-                                    Curated AI Matches
+                                    AI Recommendations
                                 </span>
                             </div>
 
@@ -327,7 +327,7 @@
                                             <button type="button" data-rec
                                                 @click="$store.preview.openActivityById({{ $act->id }}); recClick('activity', {{ $act->id }}, {{ $loop->index + 1 }})"
                                                  class="w-full py-2.5 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-emerald-600 text-slate-700 dark:text-slate-300 hover:text-white font-bold text-xs transition-all duration-300 flex items-center justify-between border border-slate-200 dark:border-slate-700 hover:border-emerald-600 cursor-pointer">
-                                                <span>View Experience</span>
+                                                <span>View Activity</span>
                                                 <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
                                             </button>
                                         </div>
@@ -341,7 +341,7 @@
         @endif
     </div>
 
-    {{-- Content Area 2: Default Listings Mode --}}
+    {{-- Content Area 2: All Listings Mode --}}
     <div x-show="mode === 'default'" x-cloak class="space-y-5 sm:space-y-8">
         @if(!$hasDefault)
             <div class="p-8 text-center bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 text-sm">
@@ -416,7 +416,7 @@
 
                                         <div class="p-4 pt-0">
                                                 <span class="w-full py-2.5 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 group-hover:bg-sky-600 text-slate-700 dark:text-slate-300 group-hover:text-white font-bold text-xs transition-all duration-300 flex items-center justify-between border border-slate-200 dark:border-slate-700 group-hover:border-sky-600">
-                                                <span>Explore Sanctuary</span>
+                                                <span>View Hotel</span>
                                                 <span class="material-symbols-outlined text-[15px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
                                             </span>
                                         </div>
@@ -433,7 +433,7 @@
                                 <div class="flex items-center gap-2 min-w-0">
                                     <span class="material-symbols-outlined text-emerald-600 text-[22px] shrink-0">explore</span>
                                     <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100 font-headline">
-                                        Popular Experiences in {{ $dest->name }}
+                                        Popular Activities in {{ $dest->name }}
                                     </h3>
                                 </div>
                                 <span class="shrink-0 whitespace-nowrap text-[11px] font-bold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700">
@@ -488,7 +488,7 @@
                                             <button type="button" data-rec
                                                 @click="$store.preview.openActivityById({{ $act->id }}); recClick('activity', {{ $act->id }}, {{ $loop->index + 1 }})"
                                                  class="w-full py-2.5 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-emerald-600 text-slate-700 dark:text-slate-300 hover:text-white font-bold text-xs transition-all duration-300 flex items-center justify-between border border-slate-200 dark:border-slate-700 hover:border-emerald-600 cursor-pointer">
-                                                <span>View Experience</span>
+                                                <span>View Activity</span>
                                                 <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
                                             </button>
                                         </div>

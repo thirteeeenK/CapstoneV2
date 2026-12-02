@@ -182,7 +182,7 @@
 
 @if (! empty($itinerary['report']))
     <div class="section report">
-        <div class="section-title">Strategic report</div>
+        <div class="section-title">Trip summary</div>
         @foreach ((array) $itinerary['report'] as $paragraph)<p>{{ $paragraph }}</p>@endforeach
     </div>
 @endif

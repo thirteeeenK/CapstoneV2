@@ -7,8 +7,7 @@
         <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <h1 class="text-xl font-bold text-slate-900">Central Inventory Management</h1>
-                <p class="text-xs text-slate-500 mt-1">Control public visibility (<code
-                        class="text-ocean-600 font-mono">is_shown</code>) and monitor inventory availability for hotels,
+                <p class="text-xs text-slate-500 mt-1">Control which items are visible to travelers and monitor availability for hotels,
                     room types, activities, and add-ons/transfers.</p>
             </div>
         </div>

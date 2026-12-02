@@ -6,9 +6,9 @@
         <p class="font-headline text-3xl font-bold dark:text-white">Pay now: ₱{{ number_format($collection->amount/100,2) }}</p>
         <p class="text-sm dark:text-slate-200">Status: {{ str_replace('_',' ', $collection->status) }} · {{ $collection->livemode ? 'Live payment' : 'Sandbox payment' }}</p>
         @if(session('error'))<p role="alert" class="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{{ session('error') }}</p>@endif
-        <p role="status" class="text-sm dark:text-slate-300">This payment was started with a method that is no longer offered. If you already paid, contact support before paying again; otherwise close it below and pay with GoTyme QR.</p>
+        <p role="status" class="text-sm dark:text-slate-300">This payment was started with a method that is no longer offered. If you already paid, contact support before paying again; otherwise cancel it below and pay with GoTyme QR.</p>
         <form method="POST" action="{{ route('booking.installment.confirm', [$booking->booking_code, $collection->uuid]) }}">@csrf<button class="min-h-11 w-full rounded-xl bg-ocean-700 p-3 font-bold text-white">Check payment status</button></form>
-<form method="POST" action="{{ route('booking.installment.cancel', [$booking->booking_code, $collection->uuid]) }}">@csrf<button class="min-h-11 w-full rounded-xl border border-slate-300 p-3 text-sm font-bold dark:text-slate-100">Close unpaid payment before changing method</button></form>
+<form method="POST" action="{{ route('booking.installment.cancel', [$booking->booking_code, $collection->uuid]) }}">@csrf<button class="min-h-11 w-full rounded-xl border border-slate-300 p-3 text-sm font-bold dark:text-slate-100">Cancel this payment attempt</button></form>
         <p class="break-all text-xs text-slate-500 dark:text-slate-400">Reference: {{ $collection->provider_reference ?? $collection->uuid }}</p>
         <p class="text-xs text-slate-500 dark:text-slate-400">Payment due {{ $collection->due_at->timezone('Asia/Manila')->format('M j, Y g:i A') }} (Philippine time). Do not pay twice.</p>
     </main>

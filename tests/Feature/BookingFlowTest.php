@@ -584,8 +584,7 @@ test('activity item quantity update syncs pax count and displays matching partic
     // Render Checkout Page
     $checkoutRes = $this->actingAs($this->user)->get(route('checkout.index'));
     $checkoutRes->assertOk()
-        ->assertSee('Booked for 3 Pax')
-        ->assertSee('Participants: 3');
+        ->assertSee('3 participants');
 });
 
 test('package item keeps requested pax while min_pax only gates checkout eligibility', function () {

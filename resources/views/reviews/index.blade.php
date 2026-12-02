@@ -37,7 +37,7 @@
             {{-- Masthead --}}
             <div class="flex items-center justify-between mb-5">
                 <p class="font-label text-[10px] uppercase font-bold tracking-[0.25em] text-slate-400 dark:text-slate-500">
-                    SunnyTrips · Traveler Insights Hub
+                    SunnyTrips · Reviews
                 </p>
                 {{-- <p class="font-label text-[10px] uppercase font-bold tracking-[0.2em] text-slate-400 dark:text-slate-500">
                     {{ now()->format('M j, Y') }}
@@ -49,14 +49,14 @@
                     Guest Reviews
                 </h1>
                 <p class="font-body text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed mt-2 max-w-xl">
-                    Honest guest feedback across hotels, rooms, activities, and packages —
-                    distilled with our AI Decision Support System.
+                    Guest reviews of hotels, rooms, activities and packages, summarized
+                    with AI sentiment analysis.
                 </p>
             </header>
 
             {{-- Platform overall summary --}}
             @if ($platform)
-                <x-reviews.summary-box :summary="$platform" title="SunnyTrips Platform Overall" />
+                <x-reviews.summary-box :summary="$platform" title="Overall rating" />
             @endif
 
             {{-- Controls + feed --}}

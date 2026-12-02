@@ -38,7 +38,7 @@
      x-init="initManifest()"
      class="space-y-6 font-body">
 
-    {{-- SECTION 1: Lead Guest Contact Information --}}
+    {{-- SECTION 1: Lead traveler contact information --}}
     <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-slate-200/80 shadow-xs space-y-3 sm:space-y-3.5">
         <div class="flex items-center justify-between gap-2.5 sm:gap-3 border-b border-slate-100 pb-2.5">
             <div class="flex items-center gap-2.5 sm:gap-3">
@@ -46,7 +46,7 @@
                     <span class="material-symbols-outlined text-base sm:text-lg">contact_mail</span>
                 </div>
                 <div>
-                    <h3 class="text-[13px] sm:text-[15px] font-bold text-slate-900 font-headline">Lead Guest Contact Details</h3>
+                    <h3 class="text-[13px] sm:text-[15px] font-bold text-slate-900 font-headline">Lead Traveler Contact Details</h3>
                     <p class="text-[10px] sm:text-[11px] text-slate-500">We will send your booking confirmation, payment updates, and itinerary here.</p>
                 </div>
             </div>
@@ -100,7 +100,7 @@
                 </div>
                 <div>
                     <h3 class="text-[13px] sm:text-[15px] font-bold text-slate-900 font-headline">Hotel Guest Manifest</h3>
-                    <p class="text-[10px] sm:text-[11px] text-slate-500">Provide full names and categories for all guests staying in this Hotel and Room.</p>
+                    <p class="text-[10px] sm:text-[11px] text-slate-500">Enter the full name and guest type of everyone staying in this room.</p>
                 </div>
             </div>
         </div>
@@ -136,13 +136,13 @@
                             <input type="text" 
                                    x-model="guest.full_name" 
                                    required 
-                                   placeholder="Full Name as in ID" 
+                                   placeholder="Full name (as shown on a valid ID)" 
                                    class="w-full px-3.5 py-2.5 sm:py-1.5 rounded-xl border border-slate-200 text-base sm:text-sm font-bold text-slate-800 bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20">
                         </div>
 
                         {{-- Dynamic DB Category Select --}}
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-600 mb-0.5 uppercase tracking-wider">Passenger Category *</label>
+                            <label class="block text-[10px] font-bold text-slate-600 mb-0.5 uppercase tracking-wider">Guest type *</label>
                             <select x-model="guest.category" 
                                     @change="notifyManifestChange()"
                                     class="w-full px-3.5 py-2.5 sm:py-1.5 rounded-xl border border-slate-200 text-base sm:text-sm font-bold text-slate-800 bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20">
@@ -288,7 +288,7 @@ function guestManifestBuilder(config) {
                 const rule = rulesMap[g.category];
                 if (rule && rule.adjustment_type !== 'none') {
                     const amt = Number(rule.amount) || 0;
-                    const guestName = g.full_name && g.full_name.trim() ? g.full_name.trim() : (g.is_lead ? 'Lead Guest' : 'Guest ' + (idx + 1));
+                    const guestName = g.full_name && g.full_name.trim() ? g.full_name.trim() : (g.is_lead ? 'Lead traveler' : 'Guest ' + (idx + 1));
 
                     if (rule.adjustment_type === 'discount') {
                         totalDiscount += amt;

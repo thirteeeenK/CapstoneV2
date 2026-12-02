@@ -11,11 +11,10 @@
             <div class="max-w-2xl space-y-3 mx-auto md:mx-0">
                 <h2
                     class="font-headline text-3xl md:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
-                    The Essence of the Archipelago
+                    Destinations
                 </h2>
                 <p class="text-slate-600 dark:text-slate-400 text-xs md:text-sm leading-relaxed max-w-xl font-body mx-auto md:mx-0">
-                    Each sanctuary is handpicked for its breathtaking natural beauty, pristine beaches, and promise of
-                    luxury island living.
+                    Browse hotels, activities and tour packages in each destination.
                 </p>
             </div>
 
@@ -23,7 +22,7 @@
                 <span
                     class="text-xs font-bold text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 px-4 py-2 rounded-full border border-slate-200/80 dark:border-slate-700/80 shadow-xs flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[16px] text-sky-600">travel_explore</span>
-                    <span>{{ $destinations->count() }} Island Destination</span>
+                    <span>{{ $destinations->count() }} {{ \Illuminate\Support\Str::plural('destination', $destinations->count()) }}</span>
                 </span>
             </div>
         </div>
@@ -98,7 +97,7 @@
                         <div class="mt-auto pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                             <a href="{{ route('destinations.show', $dest->id) }}"
                                 class="w-full py-2.5 px-4 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-gradient-to-r hover:from-sky-600 hover:to-sky-700 hover:text-white text-slate-900 dark:text-slate-100 font-bold text-xs transition-all duration-300 flex items-center justify-between group/btn shadow-2xs">
-                                <span>Discover Sanctuary</span>
+                                <span>View destination</span>
                                 <span
                                     class="material-symbols-outlined text-[18px] transition-transform group-hover/btn:translate-x-1">
                                     arrow_forward

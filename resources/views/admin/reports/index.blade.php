@@ -55,7 +55,7 @@
                     <option value="cancelled" {{ $status === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
                     <option value="cancellation_denied" {{ $status === 'cancellation_denied' ? 'selected' : '' }}>Cancellation denied</option>
                     <option value="expired" {{ $status === 'expired' ? 'selected' : '' }}>Expired</option>
-                    <option value="closed" {{ $status === 'closed' ? 'selected' : '' }}>Closed (rejected/cancelled/expired/completed/denied)</option>
+                    <option value="closed" {{ $status === 'closed' ? 'selected' : '' }}>Closed (rejected/cancelled/expired/completed/cancellation denied)</option>
                 </select>
             </div>
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition flex items-center justify-center gap-1 cursor-pointer">

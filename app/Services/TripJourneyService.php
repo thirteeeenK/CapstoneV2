@@ -267,13 +267,13 @@ class TripJourneyService
         [$title, $message, $action] = match ($kind) {
             'pre_trip' => $activityOnly
                 ? ['Your booked activities are almost here', 'Review your activity dates and meeting points. Recheck the forecast and ask your operator about any weather restrictions before setting off.', 'Review your trip']
-                : ['Your island days are almost here', 'Review your hotel dates, meeting points and planned visits. Recheck the forecast and ask your operator about any weather restrictions before setting off.', 'Review your trip'],
+                : ['Your trip starts soon', 'Review your hotel dates, meeting points and planned visits. Recheck the forecast and ask your operator about any weather restrictions before setting off.', 'Review your trip'],
             'departure' => $activityOnly
                 ? ['Your trip is wrapping up', 'How is your trip going? Your last booked activity is coming up. Confirm the meeting time with your operator and allow enough time for your onward transport. Contact support if your plans have changed.', 'Check your trip details']
                 : ['Before you head home', 'How is your trip going? Check your hotel’s agreed checkout time and allow enough time for your onward transport. Contact support if your stay has been extended.', 'Check departure details'],
             'date_confirmation' => ['Let’s confirm your service dates', 'Your reservation is secured, but its services do not have confirmed dates yet. Reply to our support team with your preferred schedule so we can arrange them. Date-based trip reminders begin once the dates are confirmed.', 'View your booking'],
             'review' => ['Thank you for traveling with SunnyTrips', 'Your completed services are ready for your feedback. Share your experience to help other travelers choose their next stay or activity.', 'Leave a review'],
-            'repeat' => ['Ready for another island?', 'Explore our destinations and plan another trip around the places you enjoy. Current availability and weather will guide your next itinerary.', 'Explore destinations'],
+            'repeat' => ['Plan your next trip with SunnyTrips', 'Explore our destinations and plan another trip around the places you enjoy. Current availability and weather will guide your next itinerary.', 'Explore destinations'],
         };
         $url = match ($kind) {
             'review' => $url.'#booking-reviews',

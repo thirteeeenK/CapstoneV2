@@ -21,13 +21,13 @@
                             <span
                                 class="px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-200 text-[11px] font-extrabold uppercase tracking-widest border border-sky-200 dark:border-sky-800 flex items-center gap-1.5 shadow-xs">
                                 <span class="material-symbols-outlined text-[15px] text-sky-600">auto_awesome</span>
-                                <span>Recommendation Active</span>
+                                <span>Personalized for you</span>
                             </span>
                         @else
                             <span
                                 class="px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-200 text-[11px] font-extrabold uppercase tracking-widest border border-amber-200 dark:border-amber-900/60 flex items-center gap-1.5 shadow-xs">
                                 <span class="material-symbols-outlined text-[15px] text-amber-600">travel_explore</span>
-                                <span>Popular Highlights Active</span>
+                                <span>Showing popular picks</span>
                             </span>
                         @endif
 
@@ -94,7 +94,7 @@
                                 Explore Destinations Across the Philippines
                             </h2>
                             <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-body">
-                                Tap markers on the map to explore sanctuary hotels and local experiences across all partner islands.
+                                Select a marker on the map to see hotels and activities in each destination.
                             </p>
                         </div>
                         <a href="{{ route('explore') }}"
@@ -115,7 +115,7 @@
                             <div class="hidden lg:flex lg:flex-col justify-center border-l border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 p-4">
                                 <div x-show="selected" x-transition.opacity.duration.300ms x-html="cardHtml" class="w-full"></div>
                                 <div x-show="!selected" class="flex h-full min-h-[16rem] items-center justify-center rounded-2xl border border-dashed border-slate-300 dark:border-slate-600 p-6 text-center text-sm text-slate-400 dark:text-slate-500 font-body">
-                                    Tap a destination pin on the map to preview its sanctuary stays and local experiences.
+                                    Select a destination on the map to preview its hotels and activities.
                                 </div>
                             </div>
                         </div>
@@ -139,13 +139,8 @@
                 <section class="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-600 rounded-3xl p-6 sm:p-8 shadow-sm">
                     <div class="flex flex-col items-center gap-2 text-center">
                         <span class="material-symbols-outlined text-[28px] text-slate-400 dark:text-slate-500">map_off</span>
-                        <h2 class="text-lg font-black text-slate-700 dark:text-slate-300 font-headline">Interactive map is unavailable right now.</h2>
-                        <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-body">There are no destinations to show on the map yet. Your recommendations are still listed above.</p>
-                        <button type="button" onclick="window.location.reload()"
-                            class="mt-1 inline-flex items-center gap-2 rounded-xl bg-slate-900 hover:bg-slate-800 px-4 py-2.5 text-xs font-bold text-white transition-all shadow-xs cursor-pointer">
-                            <span class="material-symbols-outlined text-[16px]">refresh</span>
-                            <span>Retry</span>
-                        </button>
+                        <h2 class="text-lg font-black text-slate-700 dark:text-slate-300 font-headline">No destinations to show on the map yet.</h2>
+                        <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-body">The map will appear once destinations are added. Your recommendations are still listed above.</p>
                     </div>
                 </section>
             @endif
@@ -190,7 +185,7 @@
                                    </span>`
                                 : '';
 
-                            const typeLabel = m.type === 'destination' ? 'Destination' : (m.type === 'hotel' ? 'Sanctuary Stay' : 'Experience');
+                            const typeLabel = m.type === 'destination' ? 'Destination' : (m.type === 'hotel' ? 'Hotel' : 'Activity');
                             const staysCount = m.hotel_count || 0;
                             const expCount = m.activity_count || 0;
                             const exploreUrl = m.url || `{{ url('/hotels') }}?destination=${m.id}`;
@@ -235,7 +230,7 @@
                                             </a>
                                             <a href="${explorerMapUrl}" class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-3 py-2.5 text-center text-xs font-bold text-slate-700 dark:text-slate-300 transition cursor-pointer">
                                                 <span class="material-symbols-outlined text-[14px]">route</span>
-                                                <span>Open in Explorer</span>
+                                                <span>Open Trip Planner</span>
                                             </a>
                                         </div>
                                     </div>

@@ -21,7 +21,7 @@ class BookingPaid extends BookingNotification
             ->line('Amount paid: **₱'.number_format((float) $booking->net_amount, 2).'**')
             ->line('Your official booking confirmation is available below.')
             ->action('View Booking Confirmation', route('booking.show', $booking->booking_code))
-            ->line('We look forward to hosting you. Thank you for traveling with SunnyTrips!');
+            ->line('Thank you for booking with SunnyTrips. We look forward to your trip.');
         $vouchers = app(BookingVoucherService::class);
         if ($vouchers->isAvailable($booking)) {
             $message->line(empty($booking->trip_itineraries)

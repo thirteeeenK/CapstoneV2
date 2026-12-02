@@ -190,7 +190,7 @@ class RegisteredUserController extends Controller
         $message = match ($request->ban_level) {
             'warning' => "Warning recorded for user account {$user->name}.",
             'temporary' => "User account {$user->name} has been temporarily suspended until {$user->ban_expires_at->format('M d, Y')}.",
-            default => "User account {$user->name} has been permanently suspended.",
+            default => "User account {$user->name} has been permanently banned.",
         };
 
         return redirect()->back()->with('success', $message);

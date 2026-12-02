@@ -1,4 +1,4 @@
-<x-frontend.layout title="All Island Sanctuaries — SunnyTrips">
+<x-frontend.layout title="Destinations — SunnyTrips">
     <div class="{{ Auth::check() ? 'py-12' : 'pt-20 sm:pt-28 pb-12' }} bg-sand-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-slate-100 min-h-screen relative overflow-hidden">
         
         {{-- Background Soft Ambient Mesh Glows --}}
@@ -11,13 +11,13 @@
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 sm:p-10 shadow-sm space-y-3">
                 <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-200 text-xs font-bold uppercase tracking-widest border border-sky-200 dark:border-sky-900/60">
                     <span class="material-symbols-outlined text-[16px] text-sky-600">location_on</span>
-                    <span>Tropical Island Destinations</span>
+                    <span>Philippine Destinations</span>
                 </div>
                 <h1 class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-slate-100 font-headline tracking-tight">
-                    Explore All Island Sanctuaries
+                    All Destinations
                 </h1>
                 <p class=" text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-body max-w-2xl leading-relaxed">
-                    Discover breathtaking paradise destinations across the Philippines. Select any sanctuary to view detailed hotels, luxury rooms, and curated experiences.
+                    Choose a destination to see its hotels, rooms and activities.
                 </p>
             </div>
 
@@ -58,7 +58,7 @@
                             {{-- Description --}}
                             <div class="p-6 space-y-3">
                                 <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3">
-                                    {{ $dest->description ?: 'Experience paradise beaches, pristine crystal waters, luxury resorts, and vibrant island culture.' }}
+                                    {{ $dest->description ?: 'No description available yet.' }}
                                 </p>
                             </div>
                         </div>
@@ -67,7 +67,7 @@
                         <div class="p-6 pt-0">
                             <a href="{{ route('destinations.show', $dest->id) }}"
                                 class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-600 hover:to-sky-700 text-white font-extrabold text-xs shadow-xs transition-all duration-300 flex items-center justify-between group cursor-pointer">
-                                <span>Explore {{ $dest->name }} Sanctuary Details</span>
+                                <span>View {{ $dest->name }}</span>
                                 <span class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
                             </a>
                         </div>

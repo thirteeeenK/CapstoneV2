@@ -83,7 +83,7 @@
                class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 hover:border-sky-300 transition block">
                 <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Expired unpaid (7d)</p>
                 <p class="text-2xl font-black text-slate-900 mt-1">{{ $expiredWeek }}</p>
-                <p class="text-[11px] font-bold mt-1 text-slate-400">{{ $expiredWeek === 0 ? 'No leakage' : 'Review deadlines' }}</p>
+                <p class="text-[11px] font-bold mt-1 text-slate-400">{{ $expiredWeek === 0 ? 'No unpaid bookings expired' : 'Review deadlines' }}</p>
             </a>
         </div>
 
@@ -232,18 +232,18 @@
                             <span class="shrink-0 text-[10px] font-bold text-slate-400">{{ $review['time_ago'] }}</span>
                         </a>
                     @empty
-                        <p class="px-5 py-8 text-center text-xs text-slate-400 font-medium">No low ratings. Nice.</p>
+                        <p class="px-5 py-8 text-center text-xs text-slate-400 font-medium">No low ratings.</p>
                     @endforelse
                 </div>
             </div>
         </div>
 
-        {{-- 5. AI Insights (rule-based; Gemini deep-dive reuses Reports) --}}
+        {{-- 5. Insights (rule-based; Gemini deep-dive reuses Reports) --}}
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6">
             <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
                 <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
                     <span class="material-symbols-outlined text-sky-600">psychology</span>
-                    AI Insights
+                    Insights
                 </h2>
                 <form method="POST" action="{{ route('admin.reports.analyze', ['from' => now()->subDays(30)->format('Y-m-d'), 'to' => now()->format('Y-m-d')]) }}">
                     @csrf

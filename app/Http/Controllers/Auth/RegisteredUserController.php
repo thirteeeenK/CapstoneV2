@@ -78,7 +78,7 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('onboarding.index')->with('success', 'Account created successfully! Welcome to SunnyTrips, '.$user->name.' — let\'s personalize your escape.');
+        return redirect()->route('onboarding.index')->with('success', 'Account created. Welcome to SunnyTrips, '.$user->name.'. Set your travel preferences to get personalized recommendations.');
 
         // return redirect(route('login', absolute: false))->with('success', 'Account created Successfully. Please login to Continue.');
 

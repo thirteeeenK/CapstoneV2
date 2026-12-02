@@ -25,7 +25,7 @@ class BookingDocumentAdded extends BookingNotification
             ->greeting("Hi {$booking->contact_name},")
             ->line("Our team added a new travel document to your booking **{$booking->booking_code}**: **{$attachment->label}**.")
             ->action('View Travel Documents', route('booking.show', $booking->booking_code))
-            ->line('Thank you for traveling with SunnyTrips!');
+            ->line('Thank you for booking with SunnyTrips.');
     }
 
     protected function message(): string

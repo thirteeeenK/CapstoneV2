@@ -159,7 +159,7 @@ class OnboardingController extends Controller
             UserPreference::where('user_id', $user->id)->delete();
         }
 
-        return redirect()->route('dashboard')->with('info', 'Onboarding skipped. Showing popular island highlights.');
+        return redirect()->route('dashboard')->with('info', 'Preferences skipped. Showing popular hotels and activities.');
     }
 
     /**

@@ -17,12 +17,11 @@
             <a href="/#destinations" data-nav-target="destinations"
                 class="px-4 lg:px-5 py-2 text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800 hover:text-sky-700 dark:hover:text-sky-300 rounded-full font-semibold text-sm transition-all duration-200">Destinations</a>
             <a href="{{ route('activities.index') }}"
-                class="px-4 lg:px-5 py-2 text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800 hover:text-sky-700 dark:hover:text-sky-300 rounded-full font-semibold text-sm transition-all duration-200 {{ request()->routeIs('activities.*') ? 'nav-active' : '' }}">Experiences</a>
+                class="px-4 lg:px-5 py-2 text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800 hover:text-sky-700 dark:hover:text-sky-300 rounded-full font-semibold text-sm transition-all duration-200 {{ request()->routeIs('activities.*') ? 'nav-active' : '' }}">Activities</a>
             <a href="{{ route('packages.index') }}"
                 class="px-4 lg:px-5 py-2 text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800 hover:text-sky-700 dark:hover:text-sky-300 rounded-full font-semibold text-sm transition-all duration-200 {{ request()->routeIs('packages.*') ? 'nav-active' : '' }}">Packages</a>
             <a href="/#testimonials" data-nav-target="testimonials"
-                class="px-4 lg:px-5 py-2 text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800 hover:text-sky-700 dark:hover:text-sky-300 rounded-full font-semibold text-sm transition-all duration-200">Stories
-                &amp; Reviews</a>
+                class="px-4 lg:px-5 py-2 text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800 hover:text-sky-700 dark:hover:text-sky-300 rounded-full font-semibold text-sm transition-all duration-200">Reviews</a>
         </div>
 
         {{-- Right Cluster: Theme, Cart, Auth Buttons & Mobile Hamburger --}}
@@ -85,7 +84,7 @@
             <a href="{{ route('activities.index') }}" @click="mobileMenuOpen = false"
                 class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-slate-700 dark:text-slate-300 hover:text-sky-700 dark:hover:text-sky-300 hover:bg-white/60 dark:hover:bg-slate-800 font-bold text-sm transition-colors {{ request()->routeIs('activities.*') ? 'nav-active' : '' }}">
                 <span class="material-symbols-outlined text-[20px] text-sky-600">explore</span>
-                <span>Experiences & Tours</span>
+                <span>Activities & Tours</span>
             </a>
 
             <a href="{{ route('packages.index') }}" @click="mobileMenuOpen = false"
@@ -97,7 +96,7 @@
             <a href="/#testimonials" @click="mobileMenuOpen = false"
                 class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-slate-700 dark:text-slate-300 hover:text-sky-700 dark:hover:text-sky-300 hover:bg-white/60 dark:hover:bg-slate-800 font-bold text-sm transition-colors">
                 <span class="material-symbols-outlined text-[20px] text-sky-600">auto_stories</span>
-                <span>Stories &amp; Reviews</span>
+                <span>Reviews</span>
             </a>
 
             <a href="{{ route('lucky.index') }}" @click="mobileMenuOpen = false"

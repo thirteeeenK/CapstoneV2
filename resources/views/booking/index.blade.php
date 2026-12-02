@@ -57,13 +57,13 @@
                     </div>
                     <h2 class="font-headline text-lg font-bold text-slate-900 dark:text-slate-100">No bookings yet</h2>
                     <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-2 max-w-md mx-auto leading-relaxed">
-                        Your booking history will appear here once you submit your first itinerary.
-                        Everything is verified by our crew before any payment is taken.
+                        Your bookings will appear here after you submit your first booking request.
+                        Our team confirms availability before you pay.
                     </p>
                     <div class="mt-7 flex items-center justify-center gap-3 flex-wrap">
                         <a href="{{ route('dashboard') }}" class="px-6 py-3 rounded-2xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition flex items-center gap-1.5 shadow-lg shadow-slate-900/20 cursor-pointer">
                             <span class="material-symbols-outlined text-[16px]">explore</span>
-                            <span>Discover Your Next Escape</span>
+                            <span>Browse destinations</span>
                         </a>
                         <a href="{{ route('rooms.index') }}" class="px-5 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-sand-200 dark:border-slate-700 text-slate-700 font-bold text-xs hover:bg-sand-50 dark:hover:bg-slate-700 transition flex items-center gap-1.5 cursor-pointer">
                             <span class="material-symbols-outlined text-[16px]">king_bed</span>
@@ -165,7 +165,7 @@
 
             {{-- Colophon --}}
             <p class="text-center font-label text-[10px] uppercase font-bold tracking-[0.25em] text-slate-400 dark:text-slate-500 pt-8">
-                SunnyTrips · Curated island escapes, verified before payment
+                SunnyTrips · Philippine travel booking
             </p>
         </div>
     </div>

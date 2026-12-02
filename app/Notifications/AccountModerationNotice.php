@@ -25,7 +25,7 @@ class AccountModerationNotice extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $reason = $this->reason ?: 'Violation of our community guidelines.';
+        $reason = $this->reason ?: 'Violation of our Terms of Service.';
 
         return match ($this->level) {
             User::BAN_LEVEL_WARNING => $this->warningMail($notifiable, $reason),
@@ -43,8 +43,8 @@ class AccountModerationNotice extends Notification implements ShouldQueue
             ->line('Our moderation team has issued a **warning** on your SunnyTrips account.')
             ->line("Reason: **{$reason}**")
             ->line('Your access is not restricted, but further violations may lead to a temporary or permanent suspension.')
-            ->action('Visit SunnyTrips', url('/'))
-            ->line('Please review our community guidelines. — SunnyTrips Team');
+            ->action('Review our Terms of Service', route('terms'))
+            ->line('If you believe this was a mistake, you may contact our support team. — SunnyTrips Team');
     }
 
     private function temporaryMail(object $notifiable, string $reason): MailMessage
@@ -75,9 +75,9 @@ class AccountModerationNotice extends Notification implements ShouldQueue
         return (new MailMessage)
             ->subject('Account Restored — SunnyTrips')
             ->greeting("Hi {$notifiable->name},")
-            ->line('Good news — your SunnyTrips account has been **restored** to normal access.')
+            ->line('Your SunnyTrips account has been **restored** to normal access.')
             ->line('You can log in and use all features again, including the AI Chatbot.')
             ->action('Log In', url('/login'))
-            ->line('Welcome back! — SunnyTrips Team');
+            ->line('— SunnyTrips Team');
     }
 }

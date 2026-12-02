@@ -204,7 +204,7 @@ class SupportQueueService
         $message = ChatMessage::create([
             'chat_session_id' => $chatSessionId,
             'sender' => 'bot',
-            'message' => 'The support chat has ended. SunnyBot is back! You can ask me anything about your island trip.',
+            'message' => 'The support chat has ended. You are now chatting with SunnyBot again. Ask me about hotels, activities or your trip plans.',
         ]);
 
         return $message->fresh();

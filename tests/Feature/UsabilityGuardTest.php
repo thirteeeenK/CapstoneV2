@@ -14,7 +14,7 @@ it('renders the packages page title and search controls for first-time visitors'
     Package::factory()->create(['name' => 'Boracay Escape']);
 
     $this->get(route('packages.index'))
-        ->assertSee('All-Inclusive Vacation Deals')
+        ->assertSee('Tour Packages')
         ->assertSee('Search by package name, type, or keyword...');
 });
 

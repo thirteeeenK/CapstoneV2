@@ -11,7 +11,7 @@
                     Profile &amp; Security
                 </h1>
                 <p class="font-body text-xs sm:text-sm text-ink-500 dark:text-slate-400 max-w-lg leading-relaxed">
-                    Your traveling identity and account details — everything about your SunnyTrips membership in one place.
+                    Manage your account details, password and security settings.
                 </p>
             </div>
 

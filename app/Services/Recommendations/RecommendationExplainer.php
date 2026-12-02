@@ -211,24 +211,24 @@ class RecommendationExplainer
         $standoutTag = $this->standoutTagForItem($preference, $first, $kind) ?? ($matches[0] ?? null);
 
         if ($display === '') {
-            $sentence1 = "Based on your AI travel profile, these top {$noun}{$dest} were handpicked for you.";
+            $sentence1 = "These top {$noun}{$dest} are ranked by how closely they match your travel preferences.";
             $sentence2 = $standout
-                ? "Includes {$standout} for a balanced mix of comfort and character."
-                : 'Each one balances comfort and character for easy choosing.';
+                ? "{$standout} is your closest match."
+                : 'The closest match is listed first.';
             $sentence3 = $traveler !== ''
-                ? "Perfect if you want a smooth {$traveler} escape{$dest} without the guesswork."
-                : "Perfect if you want a smooth, easy escape{$dest} without the guesswork.";
+                ? "The ranking also considers that you are traveling as {$traveler}."
+                : 'Update your travel preferences any time to refine these results.';
 
             return "{$sentence1} {$sentence2} {$sentence3}";
         }
 
-        $sentence1 = "Based on your preference for {$display}, these top {$noun}{$dest} were picked for you.";
+        $sentence1 = "Based on your preference for {$display}, these top {$noun}{$dest} are your closest matches.";
         $sentence2 = $standout && $standoutTag
             ? "Includes {$standout} for its {$standoutTag}."
-            : "Each one matches your {$display} taste.";
+            : "Each one matches your preference for {$display}.";
         $sentence3 = $traveler !== ''
-            ? "Perfect if you want {$display} experiences made for {$traveler} travelers."
-            : "Perfect if you want {$display} without the guesswork.";
+            ? "They are also suited to {$traveler} travelers."
+            : "Each one is tagged with {$display}.";
 
         return "{$sentence1} {$sentence2} {$sentence3}";
     }

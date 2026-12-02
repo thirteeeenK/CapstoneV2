@@ -6,7 +6,7 @@
     <div class="pb-12 font-body">
         <div class="mb-6">
             <h1 class="text-xl sm:text-2xl font-bold text-slate-900 font-headline">Audit Trail</h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">Read-only log of admin actions — packages, bookings and account bans. Access via <code class="px-1.5 py-0.5 bg-slate-100 rounded text-[11px] font-bold border border-slate-200">/admin/audit</code> — no navigation link.</p>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Read-only log of admin actions — packages, bookings and account bans.</p>
         </div>
 
         @if($logs->isEmpty())

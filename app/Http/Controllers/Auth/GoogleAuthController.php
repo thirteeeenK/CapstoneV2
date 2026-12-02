@@ -111,7 +111,7 @@ class GoogleAuthController extends Controller
 
         if ($isNewAccount) {
             return redirect()->route('onboarding.index')
-                ->with('success', 'Welcome to SunnyTrips, '.$user->name.' — let\'s personalize your escape.');
+                ->with('success', 'Welcome to SunnyTrips, '.$user->name.'. Set your travel preferences to get personalized recommendations.');
         }
 
         return redirect()->intended(route('dashboard', absolute: false))

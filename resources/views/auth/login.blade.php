@@ -25,7 +25,7 @@
             Welcome back.
         </h1>
         <p class="mt-1.5 text-[13px] text-ink-500 dark:text-slate-400 leading-relaxed">
-            Sign in to continue planning your next escape.
+            Sign in to manage your bookings and Trip Basket.
         </p>
     </div>
 

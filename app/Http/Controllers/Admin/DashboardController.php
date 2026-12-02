@@ -288,7 +288,7 @@ class DashboardController extends Controller
             $insights[] = [
                 'level' => 'warn',
                 'icon' => 'payments',
-                'text' => '₱'.number_format($s['pipelineValue'], 2)." awaiting payment across {$s['approvedCount']} approved booking(s); {$s['deadlineRisk']} hit payment deadline within 24h.",
+                'text' => '₱'.number_format($s['pipelineValue'], 2)." awaiting payment across {$s['approvedCount']} approved booking(s); {$s['deadlineRisk']} reach their payment deadline within 24 hours.",
                 'route' => 'admin.bookings.index',
                 'params' => ['status' => 'approved'],
             ];
@@ -296,7 +296,7 @@ class DashboardController extends Controller
             $insights[] = [
                 'level' => 'info',
                 'icon' => 'payments',
-                'text' => '₱'.number_format($s['pipelineValue'], 2)." pipeline awaiting payment across {$s['approvedCount']} approved booking(s).",
+                'text' => '₱'.number_format($s['pipelineValue'], 2)." awaiting payment across {$s['approvedCount']} approved booking(s).",
                 'route' => 'admin.bookings.index',
                 'params' => ['status' => 'approved'],
             ];

@@ -53,7 +53,8 @@ it('renders the dashboard with all sections for an authenticated admin', functio
         ->assertSee('chart-funnel')
         ->assertSee('chart-topsellers')
         ->assertSee('Recent activity')
-        ->assertSee('AI Insights');
+        ->assertSee('Insights')
+        ->assertDontSee('AI Insights');
 });
 
 it('redirects guests to the admin login', function () {
@@ -61,7 +62,7 @@ it('redirects guests to the admin login', function () {
         ->assertRedirect(route('admin.login'));
 });
 
-it('flags stale pending bookings in AI Insights', function () {
+it('flags stale pending bookings in Insights', function () {
     $booking = createDashboardBooking();
     $booking->created_at = now()->subDays(3);
     $booking->save();

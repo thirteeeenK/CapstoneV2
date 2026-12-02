@@ -17,7 +17,7 @@
         <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900 font-headline">Review Analytics & Sentiment</h1>
-                <p class="text-xs sm:text-sm text-slate-500 mt-1">AI-assisted DSS metrics across all verified guest feedback.</p>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Sentiment and rating metrics across all guest reviews.</p>
             </div>
             <div class="flex items-center gap-2 text-xs font-bold">
                 <span class="px-3 py-1.5 rounded-xl bg-teal-50 text-teal-700 border border-teal-200">{{ $totalReviews }} reviews</span>

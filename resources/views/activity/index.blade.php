@@ -205,7 +205,7 @@
                                     {{ $act->activity_name }}
                                 </h3>
                                 <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
-                                    {{ $act->description ?: 'Exciting island adventure with guided tour and safety equipment.' }}
+                                    {{ $act->description ?: 'No description available yet.' }}
                                 </p>
 
                                 {{-- Specs Pills --}}
@@ -258,7 +258,7 @@
                                 @click="window.addToCart('activity', {{ $act->id }})"
                                 class="w-full py-2.5 px-2 sm:px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1 shadow-xs cursor-pointer">
                                 <span class="material-symbols-outlined text-[15px]">shopping_cart</span>
-                                <span class="truncate">Add to Trip</span>
+                                <span class="truncate">Add to Trip Basket</span>
                             </button>
                         </div>
                     </div>

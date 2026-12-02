@@ -46,7 +46,7 @@ test('undated activity bookings offer fixed deposit and an approval relative bal
     expect($booking->balance_due_at->timezone('Asia/Manila')->toDateTimeString())->toBe('2026-10-23 21:12:00');
     expect($booking->items->first()->check_in_date)->toBeNull();
     $this->actingAs($booking->user)->get(route('booking.pay', $booking->booking_code))->assertOk()
-        ->assertSee('Pay 50% to reserve')->assertSee('4,250.00')->assertSee('configured window after approval');
+        ->assertSee('Pay 50% to reserve')->assertSee('4,250.00')->assertSee('counted from your approval date');
 });
 
 test('undated activities do not block deposits anchored to a fixed room or confirmed trip', function (?string $room, ?string $trip, string $source) {

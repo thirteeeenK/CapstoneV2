@@ -1,4 +1,4 @@
-<x-frontend.layout title="Personalize Your Escape — SunnyTrips" :hide-nav-footer="true" :hide-chat-widget="true">
+<x-frontend.layout title="Set Your Travel Preferences — SunnyTrips" :hide-nav-footer="true" :hide-chat-widget="true">
     <div x-data="{
         step: 1,
         maxStep: 1,
@@ -161,10 +161,10 @@
                 {{-- Header & Interactive Milestone Tracker --}}
                 <div class="space-y-3 sm:space-y-4 text-center">
                     <h1 class="text-xl sm:text-4xl font-black text-ink-900 dark:text-slate-100 font-headline tracking-tight">
-                        Craft Your Ideal Island Escape
+                        Set your travel preferences
                     </h1>
                     <p class="text-[13px] sm:text-sm text-ink-500 dark:text-slate-400 max-w-lg mx-auto leading-relaxed font-body">
-                        Answer a few quick questions so our AI can match you with perfect stays and experiences.
+                        Answer a few quick questions so our AI can recommend hotels and activities that fit you.
                     </p>
 
                     {{-- Milestones: icon-only on phones, labeled on sm+ --}}
@@ -227,13 +227,13 @@
                     </template>
                     <input type="hidden" name="notes" :value="notes">
 
-                    {{-- Live Trip DNA Ribbon --}}
+                    {{-- Live preferences ribbon --}}
                     <div x-show="destination || travelerType || vibes.length || activities.length" x-cloak
                         class="rounded-2xl bg-sand-100 dark:bg-slate-800 border border-sand-200 dark:border-slate-700 px-3 py-2.5 mb-6">
                         <div
                             class="text-[10px] font-label font-bold uppercase tracking-widest text-ink-500 dark:text-slate-400 pb-1.5 flex items-center gap-1">
                             <span class="material-symbols-outlined text-[14px] text-coral-500 dark:text-coral-300">auto_awesome</span>
-                            <span>Your Trip DNA</span>
+                            <span>Your preferences</span>
                         </div>
                         <div class="flex flex-wrap gap-1.5">
                             <template x-if="destination">
@@ -316,8 +316,8 @@
                                 </div>
                                 <div class="sm:absolute sm:bottom-0 sm:left-0 sm:right-0 sm:p-3 flex-1">
                                     <div class="font-bold text-sm font-headline text-ink-900 dark:text-slate-100">Open to Anywhere</div>
-                                    <div class="text-xs text-ink-500 dark:text-slate-400 font-body">AI-curated pan-island tour across all
-                                        islands</div>
+                                    <div class="text-xs text-ink-500 dark:text-slate-400 font-body">Get recommendations from all
+                                        destinations</div>
                                 </div>
                                 <div x-show="destination === 'Open to Any Destination'"
                                     class="absolute top-2 right-2 z-10" x-cloak>
@@ -420,9 +420,9 @@
                                 Atmosphere &amp; Mood</p>
                             <h2 class="text-lg sm:text-xl font-bold text-ink-900 dark:text-slate-100 font-headline flex items-center gap-2">
                                 <span class="material-symbols-outlined text-ocean-600 dark:text-ocean-400">palette</span>
-                                <span>What vibes define your getaway?</span>
+                                <span>What kind of trip do you want?</span>
                             </h2>
-                            <p class="text-sm text-ink-500 dark:text-slate-400 font-body">Select up to 5 atmospheres that speak to you.</p>
+                            <p class="text-sm text-ink-500 dark:text-slate-400 font-body">Choose up to 5.</p>
                             <div class="flex justify-end pt-1">
                                 <span class="text-xs font-bold px-2.5 py-1 rounded-full transition-colors font-body"
                                     :class="vibes.length >= 5 ? 'bg-coral-50 dark:bg-coral-500/20 text-coral-600 dark:text-coral-200 border border-coral-200 dark:border-coral-500/30' : (vibes.length > 0 ? 'bg-ocean-50 dark:bg-ocean-900/50 text-ocean-700 dark:text-ocean-100 border border-ocean-200 dark:border-ocean-800' : 'bg-sand-100 dark:bg-slate-800 text-ink-500 dark:text-slate-400 border border-sand-200 dark:border-slate-700')"
@@ -477,7 +477,7 @@
                                 Experiences</p>
                             <h2 class="text-lg sm:text-xl font-bold text-ink-900 dark:text-slate-100 font-headline flex items-center gap-2">
                                 <span class="material-symbols-outlined text-ocean-600 dark:text-ocean-400">explore</span>
-                                <span>What experiences excite you?</span>
+                                <span>Which activities interest you?</span>
                             </h2>
                             <p class="text-sm text-ink-500 dark:text-slate-400 font-body">Pick up to 5 activities — images help you picture
                                 each one.</p>
@@ -532,7 +532,7 @@
                                 Comforts</p>
                             <h2 class="text-lg sm:text-xl font-bold text-ink-900 dark:text-slate-100 font-headline flex items-center gap-2">
                                 <span class="material-symbols-outlined text-ocean-600 dark:text-ocean-400">tune</span>
-                                <span>Must-have comforts?</span>
+                                <span>Which amenities do you need?</span>
                             </h2>
                             <p class="text-sm text-ink-500 dark:text-slate-400 font-body">Select the hotel amenities you can't travel
                                 without.</p>
@@ -624,7 +624,7 @@
                                 <button type="button" @click="nextStep(step)"
                                     class="flex-1 min-w-[140px] sm:flex-none sm:min-w-0 min-h-[44px] px-3 sm:px-6 py-3 rounded-xl bg-gradient-to-r from-ocean-500 to-ocean-600 hover:from-ocean-600 hover:to-ocean-700 text-white font-bold text-[13px] sm:text-sm shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer font-body whitespace-nowrap">
                                     <span
-                                        x-text="step === 1 ? 'Find my style' : (step === 2 ? 'Pick my vibes' : (step === 3 ? 'See activities' : 'Pick comforts'))">Continue</span>
+                                        x-text="step === 1 ? 'Next: Travel group' : (step === 2 ? 'Next: Trip style' : (step === 3 ? 'Next: Activities' : 'Next: Amenities'))">Continue</span>
                                     <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
                                 </button>
                             </template>

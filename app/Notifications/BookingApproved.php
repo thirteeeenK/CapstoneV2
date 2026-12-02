@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Models\BookingItem;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 
@@ -16,10 +17,16 @@ class BookingApproved extends BookingNotification
             ? $booking->payment_deadline->copy()->timezone('Asia/Manila')->format('M j, Y \a\t g:i A').' (Philippine time)'
             : 'soon';
 
+        $unavailableItems = $booking->items()
+            ->where('availability_status', BookingItem::AVAIL_UNAVAILABLE)
+            ->pluck('item_title');
+
         $mail = (new MailMessage)
             ->subject("Booking Approved — {$booking->booking_code}")
             ->greeting("Hi {$booking->contact_name},")
-            ->line("Good news! All requested items for booking **{$booking->booking_code}** are available and your booking has been **approved**.")
+            ->line($unavailableItems->isEmpty()
+                ? "Your booking **{$booking->booking_code}** has been **approved**. All requested items are available."
+                : "Your booking **{$booking->booking_code}** has been **approved**. These items were unavailable and have been removed: ".$unavailableItems->implode(', ').'.')
             ->line('Please complete your payment of **₱'.number_format((float) $booking->net_amount, 2)."** before **{$deadline}** to confirm your reservation.");
 
         if ($booking->payment_policy['deposit_eligible'] ?? false) {
@@ -28,7 +35,7 @@ class BookingApproved extends BookingNotification
             $mail->line($booking->payment_policy['deposit_explanation']);
         }
         if (($booking->payment_policy['initial_deadline_basis'] ?? null) === 'submission') {
-            $mail->line('Your initial payment window started when you submitted the reservation. Approval does not restart it. A shortened deadline keeps payment before check-in or the first confirmed service.');
+            $mail->line('Your initial payment window started when you submitted the reservation. Approval does not restart it. Your deadline may be shorter than usual so that payment is completed before your check-in or first scheduled activity.');
         }
 
         if ((float) $booking->promotion_discount_amount > 0) {
@@ -54,7 +61,7 @@ class BookingApproved extends BookingNotification
         return $mail
             ->line('Bookings not paid by their agreed initial payment deadline will automatically expire.')
             ->action('Proceed to Payment', route('booking.pay', $booking->booking_code))
-            ->line('Thank you for traveling with SunnyTrips!');
+            ->line('Thank you for booking with SunnyTrips.');
     }
 
     protected function message(): string

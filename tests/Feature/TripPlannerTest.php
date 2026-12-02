@@ -169,10 +169,10 @@ it('keeps saved planner selections separate from the existing basket and dedupli
     $this->postJson(route('trip-planner.add', $this->plan), ['item_type' => 'room', 'item_id' => $this->room->id])->assertOk();
     $this->postJson(route('trip-planner.add', $this->plan), ['item_type' => 'room', 'item_id' => $this->room->id])->assertOk();
     expect($this->plan->items()->count())->toBe(1)->and(CartItem::count())->toBe(0);
-    $this->get(route('trip-planner.index'))->assertOk()->assertSee('Plan your island days')
+    $this->get(route('trip-planner.index'))->assertOk()->assertSee('Plan your trip day by day')
         ->assertSee('Getting around')->assertSee('By vehicle', false)->assertSee('Map key')
         ->assertSee('straight-line estimate', false)->assertSee('Close map preview')
-        ->assertSee('Add to My Trip')->assertSee('View rooms')->assertSee('Set trip dates');
+        ->assertSee('Add to Trip Planner')->assertSee('View rooms')->assertSee('Set trip dates');
 });
 
 it('returns rooms under their hotels and uses activities as the visit catalog', function () {
@@ -582,7 +582,7 @@ it('offers protected print and PDF documents and queues itinerary email to the o
     $itinerary = app(ItineraryService::class)->generate($this->plan->fresh());
     expect($itinerary->snapshot['days'][0]['hotel']['rooms'][0])->toMatchArray(['name' => 'Cove View Suite', 'quantity' => 2, 'pax' => 3]);
     $this->room->update(['room_name' => 'Renamed After Generation']);
-    $this->get(route('trip-planner.document', [$this->plan, $itinerary, 'print' => 1]))->assertOk()->assertSee('Strategic report')->assertSee('Print itinerary')->assertSee('Cove View Suite')->assertDontSee('Renamed After Generation');
+    $this->get(route('trip-planner.document', [$this->plan, $itinerary, 'print' => 1]))->assertOk()->assertSee('Trip summary')->assertSee('Print itinerary')->assertSee('Cove View Suite')->assertDontSee('Renamed After Generation');
     $document = $this->get(route('trip-planner.document', [$this->plan, $itinerary]))->assertOk()->assertHeader('content-type', 'application/pdf');
     if (($previewPath = getenv('PLANNER_PDF_PREVIEW_PATH')) !== false) {
         file_put_contents($previewPath, $document->getContent());
@@ -888,7 +888,7 @@ it('shows the booking status first and merges the saved day-by-day plan, with di
     $booking = bookedPlannerItinerary($this->plan, $this->room, $this->destination);
 
     $this->get(route('booking.show', $booking->booking_code))->assertOk()
-        ->assertSeeInOrder(["Your request is on the captain's desk", 'Expedition Itinerary', 'Download itinerary PDF', 'Day-by-day plan', 'Directions from', 'Head north on Main Road', 'Strategic report'])
+        ->assertSeeInOrder(['Your booking request is under review', 'Booked items', 'Download itinerary PDF', 'Day-by-day plan', 'Directions from', 'Head north on Main Road', 'Trip summary'])
         ->assertSee(route('booking.itinerary', [$booking->booking_code, 0, 'print' => 1]), false)
         ->assertSee('120 m')
         ->assertDontSee('SunnyTrips · Saved trip plan');
@@ -925,7 +925,7 @@ it('appends the saved itinerary with its distance and weather decisions to the b
         ->assertSeeInOrder(['Booking Summary', $booking->booking_code, 'Payment breakdown', 'Trip Itinerary', 'Trip overview',
             'How weather and distance shaped this plan', 'Forecast checked', 'Total mapped travel', 'Day-by-day schedule',
             $stop['name'], 'Why this slot:', $stop['reason'], number_format($stop['travel']['distance_km'], 2).' km', $stop['weather']['description'],
-            'Strategic report', 'Appendix · Turn-by-turn directions', 'Head north on Main Road · 120 m'])
+            'Trip summary', 'Appendix · Turn-by-turn directions', 'Head north on Main Road · 120 m'])
         ->assertDontSee('No day-by-day itinerary is attached to this booking.');
 });
 

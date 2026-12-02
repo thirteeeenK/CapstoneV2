@@ -17,7 +17,9 @@ class BookingCancelled extends BookingNotification
             ->subject("Booking Cancelled — {$booking->booking_code}")
             ->greeting("Hi {$booking->contact_name},")
             ->line("Booking **{$booking->booking_code}** has been cancelled.")
-            ->line('No payment was taken for this booking. You may rebook at any time.')
+            ->line(in_array($booking->payment_status, ['paid', 'partial'], true)
+                ? 'Your recorded payments stay on file. Our team will review any refundable amount under the booking terms and contact you.'
+                : 'No payment was taken for this booking. You may rebook at any time.')
             ->action('View Booking', route('booking.show', $booking->booking_code))
             ->line('Thank you. — SunnyTrips Team');
     }

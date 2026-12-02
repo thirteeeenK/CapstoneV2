@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 it('renders the custom 404 page for missing routes', function () {
     $this->get('/this-page-does-not-exist')
         ->assertStatus(404)
-        ->assertSee('Lost at sea')
+        ->assertSee('Page not found')
         ->assertSee('Browse Destinations');
 });
 
@@ -18,11 +18,11 @@ it('renders a custom page for every supported error status', function (int $stat
         ->assertSee($copy)
         ->assertSee('SunnyTrips');
 })->with([
-    [400, "didn't make sense"],
+    [400, "couldn't process that request"],
     [401, 'Sign in to continue'],
-    [403, 'This beach is private'],
-    [419, 'Your session drifted away'],
-    [503, 'The tide is out'],
+    [403, "You don't have access to this page"],
+    [419, 'Your session expired'],
+    [503, "We're down for maintenance"],
 ]);
 
 it('renders the custom 429 page when a route is throttled', function () {
@@ -33,7 +33,7 @@ it('renders the custom 429 page when a route is throttled', function () {
 
     $this->get('/_throttled')
         ->assertStatus(429)
-        ->assertSee('Easy, sailor');
+        ->assertSee('Too many requests');
 });
 
 it('renders the custom 500 page when debug mode is off', function () {
@@ -43,7 +43,7 @@ it('renders the custom 500 page when debug mode is off', function () {
 
     $this->get('/_err500')
         ->assertStatus(500)
-        ->assertSee('The crew hit rough waters');
+        ->assertSee('Something went wrong on our end');
 });
 
 it('keeps the signed-in dashboard link on error pages for authenticated users', function () {

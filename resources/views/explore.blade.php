@@ -100,7 +100,7 @@
                     <template x-if="selected">
                         <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-5 space-y-3">
                             <p class="text-[11px] font-extrabold uppercase tracking-widest text-sky-600"
-                               x-text="selected.type === 'hotel' ? 'Hotel / Sanctuary Stay' : 'Activity / Experience'"></p>
+                               x-text="selected.type === 'hotel' ? 'Hotel' : 'Activity'"></p>
                             <h2 class="text-lg font-black text-slate-900 dark:text-slate-100 font-headline" x-text="selected.name"></h2>
                             <p class="text-sm text-slate-500 dark:text-slate-400" x-text="selected.subtitle"></p>
                             <template x-if="selectedImage()">
@@ -157,7 +157,7 @@
                                         @click="window.addToCart('activity', selected.id, { selected_pax: 1 })"
                                         class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-ocean-600 px-3 py-2.5 text-xs font-bold text-white transition hover:bg-ocean-700 cursor-pointer">
                                     <span class="material-symbols-outlined text-[15px]">shopping_cart</span>
-                                    <span>Add to Trip</span>
+                                    <span>Add to Trip Basket</span>
                                 </button>
                             </div>
 

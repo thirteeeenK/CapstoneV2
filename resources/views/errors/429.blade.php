@@ -8,8 +8,8 @@
 <x-error-page
     code="429"
     subtitle="Too Many Requests"
-    title="Easy, sailor — slow down"
-    message="You're sending requests faster than the tide can carry them. Give it a few seconds, then try again."
+    title="Too many requests"
+    message="You've sent too many requests in a short time. Please wait a few seconds, then try again."
     icon="timer"
     theme="ocean"
     :retry-after="$retryAfter ? (int) $retryAfter : null"

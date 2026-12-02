@@ -1,4 +1,4 @@
-<x-frontend.layout title="Rooms & Luxury Suites — SunnyTrips">
+<x-frontend.layout title="Rooms — SunnyTrips">
     @php
         $selectedDestId = request('destination_id');
     @endphp
@@ -39,10 +39,10 @@
                         <span>Accommodations Catalog</span>
                     </div>
                     <h1 class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-slate-100 font-headline tracking-tight">
-                        Rooms, Suites & Ocean Villas
+                        Rooms & Suites
                     </h1>
                     <p class="text-slate-500 text-xs sm:text-sm font-body max-w-xl leading-relaxed">
-                        Browse all available luxury room types across our partner sanctuary hotels. Select any room to view full hotel details and reservation options.
+                        Browse all room types across our partner hotels. Select a room to see the hotel details and book.
                     </p>
                 </div>
 
@@ -201,7 +201,7 @@
                                     {{ $room->room_name }}
                                 </h3>
                                 <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
-                                    {{ $room->description ?: 'Spacious room suite with modern amenities and scenic island views.' }}
+                                    {{ $room->description ?: 'No description available yet.' }}
                                 </p>
 
                                 <div class="flex items-center gap-3 pt-1 text-[11px] text-slate-600 dark:text-slate-400 font-medium flex-wrap">

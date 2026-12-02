@@ -82,7 +82,7 @@ class HotelController extends Controller
             RegenerateEmbedding::dispatch('hotel', $hotel->id);
         }
 
-        return redirect()->back()->with('success', 'Hotel Information Added Successfully.');
+        return redirect()->back()->with('success', 'Hotel added.');
     }
 
     public function showListing(Request $request)

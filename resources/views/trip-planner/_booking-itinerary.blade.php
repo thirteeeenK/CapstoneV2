@@ -48,6 +48,6 @@
                 @if (empty($day['stops']))<p class="mt-2 text-sm text-slate-500 dark:text-slate-400">No scheduled visits; time for arrival, departure or rest.</p>@endif
             </div>
         @endforeach
-        <details class="mt-6 border-t border-sand-100 dark:border-slate-800 pt-4"><summary class="min-h-11 py-2 cursor-pointer font-headline text-sm font-bold text-slate-900 dark:text-slate-100">Strategic report</summary>@foreach ($itinerary['report'] as $paragraph)<p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{{ $paragraph }}</p>@endforeach</details>
+        <details class="mt-6 border-t border-sand-100 dark:border-slate-800 pt-4"><summary class="min-h-11 py-2 cursor-pointer font-headline text-sm font-bold text-slate-900 dark:text-slate-100">Trip summary</summary>@foreach ($itinerary['report'] as $paragraph)<p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{{ $paragraph }}</p>@endforeach</details>
     </div>
 @endforeach

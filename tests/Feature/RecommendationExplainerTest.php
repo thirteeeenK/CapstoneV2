@@ -104,7 +104,7 @@ it('shows a section-level fallback explanation on the dashboard', function () {
         ->assertOk()
         ->assertSee('Based on your preference for Beachfront & Spa Services')
         ->assertSee('these top stays')
-        ->assertSee('were picked for you.')
+        ->assertSee('are your closest matches.')
         ->assertSee('Includes ')
         ->assertSee('for its Beachfront.')
         ->assertSee($hotel->hotel_name, false)
@@ -112,7 +112,8 @@ it('shows a section-level fallback explanation on the dashboard', function () {
         ->assertSee('these top experiences')
         ->assertSee('for its Adventure & Thrills.')
         ->assertSee($activity->activity_name, false)
-        ->assertSee('Perfect if you want')
+        ->assertSee('They are also suited to Couple / Honeymoon travelers.')
+        ->assertDontSee('Perfect if you want')
         ->assertDontSee('% Match')
         ->assertDontSee('Matches your');
 });

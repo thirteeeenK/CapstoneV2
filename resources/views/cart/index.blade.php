@@ -97,7 +97,7 @@
                     </h1>
                     <p class="text-xs sm:text-sm text-ink-500 mt-1 sm:mt-1.5">
                         <span x-text="totalCount + ' ' + (totalCount === 1 ? 'item' : 'items')"></span>
-                        in your basket — <span x-text="selectedCount"></span> selected for booking.
+                        in your Trip Basket — <span x-text="selectedCount"></span> selected for booking.
                     </p>
                 </div>
 
@@ -121,8 +121,8 @@
                     <path d="M23 68c7-5.5 14-5.5 21 0s14 5.5 21 0" class="stroke-ocean-400" stroke-width="2.5" stroke-linecap="round"/>
                     <path d="M30 76c5.5-4.3 11-4.3 16.5 0s11 4.3 16.5 0" class="stroke-ocean-200" stroke-width="2.5" stroke-linecap="round"/>
                 </svg>
-                <h2 class="font-display text-2xl font-bold text-ink-900 mb-2">Your basket is currently empty</h2>
-                <p class="text-sm text-ink-500 mb-8 max-w-sm mx-auto leading-relaxed">Start curating your dream vacation package by browsing our accommodations, activities, and tour packages.</p>
+                <h2 class="font-display text-2xl font-bold text-ink-900 mb-2">Your Trip Basket is empty</h2>
+                <p class="text-sm text-ink-500 mb-8 max-w-sm mx-auto leading-relaxed">Browse hotels, activities and tour packages, then add them here to book.</p>
 
                 <div class="flex flex-wrap justify-center gap-3">
                     <a href="{{ route('rooms.index') }}"
@@ -157,7 +157,7 @@
                             </span>
                             <span class="text-sand-300">•</span>
                             <button type="button" @click="clearCart()" class="text-xs font-bold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer">
-                                Clear basket
+                                Clear Trip Basket
                             </button>
                         </div>
                     </div>
@@ -240,12 +240,6 @@
                                     <span>Lucky discount</span>
                                 </span>
                                 <span class="font-semibold" x-text="'−' + formatPeso(luckySaving)"></span>
-                            </div>
-                            <div class="flex justify-between items-center text-ink-500">
-                                <span>Service & booking fee</span>
-                                <span class="inline-flex items-center rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-100 border border-emerald-100 dark:border-emerald-800 px-2.5 py-0.5 text-xs font-semibold">
-                                    Waived (Promo)
-                                </span>
                             </div>
                         </div>
 
@@ -538,7 +532,7 @@
             },
 
             async clearCart() {
-                if (!confirm('Are you sure you want to clear your entire basket?')) return;
+                if (!confirm('Remove all items from your Trip Basket?')) return;
                 try {
                     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
                     const res = await fetch('/cart/clear', {
@@ -561,7 +555,7 @@
             },
 
             async removeItem(itemId) {
-                if (!confirm('Remove this item from your trip basket?')) return;
+                if (!confirm('Remove this item from your Trip Basket?')) return;
                 try {
                     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
                     const res = await fetch('/cart/remove/' + itemId, {

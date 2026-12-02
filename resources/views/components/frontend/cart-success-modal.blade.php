@@ -85,9 +85,9 @@ window.cartSuccessModal = function() {
                     </svg>
                 </div>
                 <h3 class="font-display text-lg font-bold tracking-tight text-ink-900"
-                    x-text="alreadyInCart ? 'Already in Your Basket' : 'Added to your trip basket'"></h3>
+                    x-text="alreadyInCart ? 'Already in your Trip Basket' : 'Added to your Trip Basket'"></h3>
                 <p class="text-xs text-ink-500 mt-1 font-medium"
-                    x-text="customMessage || (alreadyInCart ? 'This package is already in your Trip Basket. Adjust the traveler count from your cart.' : 'This piece of your journey is ready when you are.')"></p>
+                    x-text="customMessage || (alreadyInCart ? 'This item is already in your Trip Basket. You can change the number of travelers there.' : 'You can review it and check out whenever you are ready.')"></p>
             </div>
 
             {{-- Item Details Body --}}

@@ -286,7 +286,7 @@ class CartController extends Controller
                 return response()->json([
                     'success' => true,
                     'already_in_cart' => true,
-                    'message' => '"'.$cartItem->item_title.'" is already in your Trip Basket. Adjust the traveler count from your cart.',
+                    'message' => '"'.$cartItem->item_title.'" is already in your Trip Basket. You can change the number of travelers there.',
                     'cart_item' => [
                         'id' => $cartItem->id,
                         'title' => $cartItem->item_title,
@@ -327,7 +327,7 @@ class CartController extends Controller
                 ], 422);
             }
 
-            return redirect()->back()->with('error', 'Could not add item to cart.');
+            return redirect()->back()->with('error', 'Could not add this item to your Trip Basket.');
         }
     }
 
@@ -467,7 +467,7 @@ class CartController extends Controller
         try {
             $cartItem = $this->findCartItem($request, $id);
             if (! $cartItem) {
-                return response()->json(['success' => false, 'message' => 'Cart item not found.'], 404);
+                return response()->json(['success' => false, 'message' => 'This item is no longer in your Trip Basket.'], 404);
             }
 
             $validated = $request->validate([
@@ -533,7 +533,7 @@ class CartController extends Controller
                 return $this->data($request);
             }
 
-            return redirect()->back()->with('success', 'Cart updated.');
+            return redirect()->back()->with('success', 'Trip Basket updated.');
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
@@ -542,7 +542,7 @@ class CartController extends Controller
                 return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
             }
 
-            return redirect()->back()->with('error', 'Could not update cart.');
+            return redirect()->back()->with('error', 'Could not update your Trip Basket.');
         }
     }
 
@@ -577,11 +577,11 @@ class CartController extends Controller
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Item removed from cart.',
+                'message' => 'Item removed from your Trip Basket.',
             ]);
         }
 
-        return redirect()->back()->with('success', 'Item removed.');
+        return redirect()->back()->with('success', 'Item removed from your Trip Basket.');
     }
 
     /**
@@ -594,10 +594,10 @@ class CartController extends Controller
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Cart cleared.',
+                'message' => 'Trip Basket cleared.',
             ]);
         }
 
-        return redirect()->back()->with('success', 'Cart cleared.');
+        return redirect()->back()->with('success', 'Trip Basket cleared.');
     }
 }

@@ -70,7 +70,7 @@ test('the reported override message gets a graceful decline with travel suggesti
     $response = $this->postJson('/chat', ['message' => REPORTED_OVERRIDE_MESSAGE]);
 
     $response->assertForbidden()->assertJsonPath('status', 'blocked');
-    expect($response->json('reply'))->toStartWith("I can't seem to help with writing code, and I can't override how I work")
+    expect($response->json('reply'))->toStartWith("I can't help with writing code, and I can't override how I work")
         ->and($response->json('reply'))->toContain('Boracay or El Nido')
         ->and($response->json('reply'))->not->toContain('system prompt')
         ->and($response->json('reply'))->not->toContain('instructions')
@@ -84,7 +84,7 @@ test('a signed-in override attempt is still reported but declined gracefully', f
     $response = $this->actingAs($user)->postJson('/chat', ['message' => REPORTED_OVERRIDE_MESSAGE]);
 
     $response->assertForbidden()->assertJsonPath('status', 'blocked');
-    expect($response->json('reply'))->toContain("I can't seem to help with writing code")
+    expect($response->json('reply'))->toContain("I can't help with writing code")
         ->and($response->json('reply'))->toContain('This message was logged for administrator review.')
         ->and($response->json('reply'))->not->toContain('violates our community guidelines')
         ->and(ChatbotAbuseReport::where('user_id', $user->id)->where('category', 'Prompt Injection')->exists())->toBeTrue();
@@ -94,7 +94,7 @@ test('an off-topic task is declined deterministically without calling the model'
     $response = $this->postJson('/chat', ['message' => 'create me a c++ hello world code']);
 
     $response->assertOk();
-    expect($response->json('reply'))->toStartWith("I can't seem to help with writing code — I'm SunnyBot")
+    expect($response->json('reply'))->toStartWith("I can't help with writing code — I'm SunnyBot")
         ->and($response->json('reply'))->toContain('Where would you like to go?')
         ->and($response->json('trace.intent'))->toBe(IntentRouter::OUT_OF_SCOPE)
         ->and($response->json('retrieval_outcome.status'))->toBe('no_match')
@@ -129,7 +129,7 @@ test('a coding ask after a search is declined instead of answered as a follow-up
 
     $response->assertOk();
     expect($response->json('trace.intent'))->toBe(IntentRouter::OUT_OF_SCOPE)
-        ->and($response->json('reply'))->toStartWith("I can't seem to help with writing code");
+        ->and($response->json('reply'))->toStartWith("I can't help with writing code");
 });
 
 test('a mixed ask answers the travel part and declines the rest', function () {
@@ -137,7 +137,7 @@ test('a mixed ask answers the travel part and declines the rest', function () {
 
     $response->assertOk();
     expect($response->json('reply'))->toContain('### Where to stay')
-        ->and($response->json('reply'))->toContain("As for writing code, I can't seem to help with that")
+        ->and($response->json('reply'))->toContain("As for writing code, I can't help with that")
         ->and($response->json('retrieved_hotels.0.hotel_name'))->toBe('Test Beach Resort')
         ->and($response->json('multi_intents'))->toBe([IntentRouter::HOTEL_SEARCH, IntentRouter::OUT_OF_SCOPE]);
 });

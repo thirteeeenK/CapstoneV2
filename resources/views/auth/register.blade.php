@@ -14,7 +14,7 @@
             Create your account.
         </h1>
         <p class="mt-1.5 text-[13px] text-ink-500 dark:text-slate-400 leading-relaxed">
-            Join thousands of travelers discovering the Philippines.
+            Create an account to book trips and get personalized recommendations.
         </p>
     </div>
 
@@ -258,7 +258,7 @@
                         Confirm your agreements
                     </p>
                     <h2 class="mt-1.5 font-headline text-lg font-bold text-ink-900 dark:text-slate-100 tracking-tight">
-                        One last step before we set sail.
+                        Almost done.
                     </h2>
                     <p class="mt-1.5 text-[13px] font-body text-ink-500 dark:text-slate-400 leading-relaxed">
                         To create your account, please confirm the details below. These keep your experience safe,

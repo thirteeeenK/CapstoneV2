@@ -3050,7 +3050,7 @@ class GeminiService
         if ($user->isBanned()) {
             return [
                 'blocked' => true,
-                'response' => 'Your account has been suspended from using the AI Chatbot due to terms of service violations. Reason: '.($user->ban_reason ?? 'Repeated community guideline violations.'),
+                'response' => 'Your SunnyTrips account is suspended for Terms of Service violations, so the chatbot is unavailable. Reason: '.($user->ban_reason ?? 'Repeated Terms of Service violations.'),
             ];
         }
 
@@ -3076,7 +3076,7 @@ class GeminiService
             return [
                 'blocked' => true,
                 'category' => $flaggedCategory,
-                'response' => 'Your message contains content that violates our community guidelines. This incident has been logged for administrator review.',
+                'response' => 'Your message contains content that violates our Terms of Service. This message was logged for administrator review.',
             ];
         }
 

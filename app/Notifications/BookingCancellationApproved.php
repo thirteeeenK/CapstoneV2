@@ -12,13 +12,22 @@ class BookingCancellationApproved extends BookingNotification
     public function toMail(object $notifiable): MailMessage
     {
         $booking = $this->booking;
-        $reason = $booking->cancellation_reason ?: $booking->cancellation_request_reason ?: 'Approved by SunnyTrips admin.';
+        $requestReason = $booking->cancellation_request_reason;
+        $adminNote = $booking->cancellation_reason === 'Cancellation approved by admin.' ? null : $booking->cancellation_reason;
 
-        return (new MailMessage)
+        $mail = (new MailMessage)
             ->subject("Cancellation Approved — {$booking->booking_code}")
             ->greeting("Hi {$booking->contact_name},")
-            ->line("Your cancellation request for booking **{$booking->booking_code}** has been **approved**.")
-            ->line("Reason: {$reason}")
+            ->line("Your cancellation request for booking **{$booking->booking_code}** has been **approved**.");
+
+        if ($requestReason) {
+            $mail->line("Your reason: {$requestReason}");
+        }
+        if ($adminNote && $adminNote !== $requestReason) {
+            $mail->line("Note from our team: {$adminNote}");
+        }
+
+        return $mail
             ->line(in_array($booking->payment_status, ['paid', 'partial'], true)
                 ? 'Your recorded payments stay on file. Cancelling does not issue a refund automatically: our team reviews any refundable amount under the booking terms and will confirm the outcome with its reference.'
                 : 'No payment was taken for this booking.')

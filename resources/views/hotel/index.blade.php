@@ -1,4 +1,4 @@
-<x-frontend.layout title="Sanctuary Stays & Hotels — SunnyTrips">
+<x-frontend.layout title="Hotels — SunnyTrips">
     @php
         $selectedDestId = request('destination_id');
     @endphp
@@ -31,13 +31,13 @@
                 <div class="space-y-2">
                     <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-200 text-xs font-bold uppercase tracking-widest border border-sky-200 dark:border-sky-900/60">
                         <span class="material-symbols-outlined text-[16px] text-sky-600">hotel</span>
-                        <span>Full Sanctuary Catalog</span>
+                        <span>All Hotels</span>
                     </div>
                     <h1 class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-slate-100 font-headline tracking-tight">
-                        Sanctuary Stays & Accommodations
+                        Hotels & Resorts
                     </h1>
                     <p class="text-slate-500 text-xs sm:text-sm font-body max-w-xl leading-relaxed">
-                        Browse our complete collection of beachfront resorts, private villas, and boutique sanctuaries. Select any stay to view full room options, amenities, and details.
+                        Browse all hotels and resorts. Select a hotel to see its rooms, amenities and details.
                     </p>
                 </div>
 
@@ -154,7 +154,7 @@
                                     {{ $hotel->hotel_name }}
                                 </h3>
                                 <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
-                                    {{ $hotel->hotel_description ?: 'Experience luxury island living with premium amenities and stunning views.' }}
+                                    {{ $hotel->hotel_description ?: 'No description available yet.' }}
                                 </p>
 
                                 @if(!empty($vibeTagsRaw))
@@ -173,7 +173,7 @@
                         <div class="p-5 pt-0">
                             <a href="{{ route('hotels.show', $hotel->id) }}"
                                 class="w-full py-2.5 px-4 rounded-xl bg-slate-50 dark:bg-slate-800 group-hover:bg-gradient-to-r group-hover:from-sky-500 group-hover:to-sky-600 text-slate-700 dark:text-slate-300 group-hover:text-white font-bold text-xs transition-all duration-300 flex items-center justify-between border border-slate-200 dark:border-slate-700 group-hover:border-sky-600 shadow-xs cursor-pointer">
-                                <span>View Sanctuary Details</span>
+                                <span>View Hotel</span>
                                 <span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
                             </a>
                         </div>

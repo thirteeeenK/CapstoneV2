@@ -18,7 +18,7 @@
         $navGroups = [
             'Overview' => [
                 ['route' => 'admin.dashboard', 'icon' => 'dashboard', 'label' => 'Dashboard', 'href' => route('admin.dashboard')],
-                ['route' => 'admin.reports.*', 'icon' => 'analytics', 'label' => 'Generate Reports', 'href' => route('admin.reports.index')],
+                ['route' => 'admin.reports.*', 'icon' => 'analytics', 'label' => 'Reports', 'href' => route('admin.reports.index')],
             ],
             'Operations' => [
                 ['route' => 'admin.bookings.*', 'icon' => 'calendar_month', 'label' => 'Bookings', 'href' => route('admin.bookings.index')],
@@ -32,10 +32,10 @@
             ],
             'Catalog' => [
                 ['route' => 'admin.destinations', 'icon' => 'place', 'label' => 'Destinations', 'href' => route('admin.destinations')],
-                ['route' => 'manage-hotels', 'icon' => 'house', 'label' => 'Add Hotel Information', 'href' => Route::has('manage-hotels') ? route('manage-hotels') : '#'],
-                ['route' => 'view-listings', 'icon' => 'hotel', 'label' => 'Show Hotel Listing', 'href' => route('view-listings')],
+                ['route' => 'manage-hotels', 'icon' => 'house', 'label' => 'Add Hotel', 'href' => Route::has('manage-hotels') ? route('manage-hotels') : '#'],
+                ['route' => 'view-listings', 'icon' => 'hotel', 'label' => 'Hotel Listings', 'href' => route('view-listings')],
                 ['route' => 'admin.packages.*', 'icon' => 'card_travel', 'label' => 'Tour Packages & Promos', 'href' => route('admin.packages.index')],
-                ['route' => 'admin.promotions.*', 'icon' => 'confirmation_number', 'label' => 'Lucky Promotions', 'href' => route('admin.promotions.index')],
+                ['route' => 'admin.promotions.*', 'icon' => 'confirmation_number', 'label' => 'Promotions', 'href' => route('admin.promotions.index')],
                 ['route' => 'admin.email-campaigns.*', 'icon' => 'forward_to_inbox', 'label' => 'Email Campaigns', 'href' => route('admin.email-campaigns.index')],
                 ['route' => 'admin.activities.*', 'icon' => 'explore', 'label' => 'Activities & Tours', 'href' => Route::has('admin.activities.index') ? route('admin.activities.index') : '#'],
                 ['route' => 'admin.planner-inventory.*', 'icon' => 'route', 'label' => 'Planner Scheduling & Locations', 'href' => route('admin.planner-inventory.index')],

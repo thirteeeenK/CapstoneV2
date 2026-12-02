@@ -1,8 +1,8 @@
 <x-error-page
     code="404"
     subtitle="Page Not Found"
-    title="Lost at sea"
-    message="The page you're looking for has drifted off the map — it may have moved, been renamed, or no longer exists. The rest of the islands are still open for exploring."
+    title="Page not found"
+    message="The page you're looking for may have been moved, renamed, or removed. Check the link or go back to browse destinations."
     icon="explore_off"
     theme="sunset"
     :actions="[['back'], ['destinations'], ['home']]"

@@ -258,7 +258,7 @@
 
         {{-- Colophon --}}
         <p class="text-center font-label text-[10px] uppercase font-bold tracking-[0.25em] text-slate-400 pb-8">
-            SunnyTrips · Curated island escapes, verified before payment
+            SunnyTrips · Philippine travel booking
         </p>
     </div>
 

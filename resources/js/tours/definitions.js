@@ -9,14 +9,14 @@ const step = (element, title, description, side) => ({
     popover: { title, description, ...(side ? { side } : {}) },
 });
 
-const replay = step('[data-tour-trigger]', 'Need this again?', 'Tap “Take a tour” any time to replay these tips on this page.', 'top');
+const replay = step('[data-tour-trigger]', 'Need this again?', 'Select “Take a tour” any time to replay these tips on this page.', 'top');
 
 export const tours = [
     {
         id: 'traveler.dashboard',
         version: 1,
         steps: [
-            step(null, 'Welcome to SunnyTrips 🌴', 'Here is a quick look at how to plan and book your island trip. It takes less than a minute.'),
+            step(null, 'Welcome to SunnyTrips', 'Here is a quick look at how to plan and book a trip. It takes less than a minute.'),
             step('#recommendations', 'Picks made for you', 'Stays and experiences ranked from your travel quiz. Each section explains why these were picked. Open any card to see details or add it to your trip.'),
             step('#suggested-itinerary', 'A ready-made itinerary', 'A suggested day-by-day plan based on your preferences. Use it as a starting point or open it in the Trip Planner.'),
             step('#dashboard-map', 'See it on the map', 'Every recommended place is pinned here so you can compare locations at a glance.'),
@@ -92,7 +92,7 @@ export const tours = [
         version: 1,
         steps: [
             step(null, 'Trip Planner', 'Build a day-by-day itinerary and save it. Planning is free; you book from your basket later.'),
-            step('#planner-destination', 'Pick a destination', 'Start with the island or city you are visiting.'),
+            step('#planner-destination', 'Pick a destination', 'Start with the destination you are visiting.'),
             step('#trip-start', 'Set your dates', 'Choose your arrival date and how many days you will stay.'),
             step('#trip-mode', 'Travel style', 'Pick how you will get around so travel times are estimated correctly.'),
             step('#listing-search', 'Add places', 'Search hotels and activities and add them to each day of your trip.'),

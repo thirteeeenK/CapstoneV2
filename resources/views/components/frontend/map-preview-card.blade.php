@@ -21,7 +21,7 @@
         @endif
     </div>
     <div class="space-y-2 p-4">
-        <p class="text-[11px] font-extrabold uppercase tracking-widest text-sky-600">{{ $type === 'destination' ? 'Destination' : ($type === 'hotel' ? 'Sanctuary Stay' : 'Experience') }}</p>
+        <p class="text-[11px] font-extrabold uppercase tracking-widest text-sky-600">{{ $type === 'destination' ? 'Destination' : ($type === 'hotel' ? 'Hotel' : 'Activity') }}</p>
         <h3 class="font-headline text-base font-black text-slate-900 dark:text-slate-100 line-clamp-1">{{ $m['name'] ?? '' }}</h3>
         @if (!empty($m['subtitle']))
             <p class="text-xs text-slate-500 dark:text-slate-400">{{ $m['subtitle'] }}</p>

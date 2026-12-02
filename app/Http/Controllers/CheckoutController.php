@@ -180,7 +180,7 @@ class CheckoutController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Booking request submitted! We will verify availability and email you once approved.',
+                'message' => 'Booking request submitted. We will check availability and email you once it has been reviewed.',
                 'redirect_url' => route('booking.show', $booking->booking_code),
             ]);
         } catch (ValidationException $e) {

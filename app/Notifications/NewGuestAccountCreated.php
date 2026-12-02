@@ -42,6 +42,6 @@ class NewGuestAccountCreated extends Notification implements ShouldQueue
                 ->line('We recommend updating your password once you log in.');
         }
 
-        return $mail->line('Thank you for choosing SunnyTrips for your journey!');
+        return $mail->line('Thank you for booking with SunnyTrips.');
     }
 }

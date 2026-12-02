@@ -182,7 +182,7 @@
 
                     <div class="mb-5">
                         <p class="font-label text-[10px] uppercase font-bold tracking-[0.2em] text-slate-400 dark:text-slate-500 mb-2">Your feedback</p>
-                        <textarea x-model="comment" rows="3" maxlength="1000" placeholder="What made this stay or experience memorable?"
+                        <textarea x-model="comment" rows="3" maxlength="1000" placeholder="Tell us about your stay or activity."
                             class="w-full rounded-2xl border border-sand-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-5 py-3.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-ocean-400 focus:ring-ocean-100 resize-none"></textarea>
                         <div class="flex items-center justify-between mt-2">
                             <p class="text-[10px] text-slate-400 dark:text-slate-500" x-text="comment.length < 10 ? 'Minimum 10 characters.' : (1000 - comment.length) + ' characters remaining'"></p>

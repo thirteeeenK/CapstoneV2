@@ -64,7 +64,7 @@
                        class="w-32 px-3 py-2 rounded-xl border border-slate-200 text-sm text-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20">
             </div>
             <button type="submit" class="min-h-11 px-5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs cursor-pointer">Save limits</button>
-            <p id="limits-hint" class="text-xs text-slate-500 basis-full">The daily limit resets at midnight Philippine time; emails over it go out the next day. Resend’s free plan allows 100 a day. The gap stops one traveler getting several promotions in a row (0 turns it off).</p>
+            <p id="limits-hint" class="text-xs text-slate-500 basis-full">The daily limit resets at midnight Philippine time; emails over it go out the next day. The current sending limit is 100 emails a day. The gap stops one traveler getting several promotions in a row (0 turns it off).</p>
             @error('values.daily_cap')<p class="text-xs text-rose-600 basis-full">{{ $message }}</p>@enderror
             @error('values.frequency_days')<p class="text-xs text-rose-600 basis-full">{{ $message }}</p>@enderror
             @error('revision')<p class="text-xs text-rose-600 basis-full">{{ $message }}</p>@enderror

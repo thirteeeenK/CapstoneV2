@@ -43,7 +43,7 @@
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider border {{ $statusColor }}">
-                                    {{ strtoupper($data['status'] ?? '') }}
+                                    {{ ucfirst(str_replace('_', ' ', $data['status'] ?? '')) }}
                                 </span>
                                 <span class="text-[11px] text-slate-400 dark:text-slate-500 font-semibold">{{ $notification->created_at->format('M j, Y g:i A') }}</span>
                                 @if($isUnread)

@@ -11,12 +11,8 @@
                     {{ $business['display_name'] }}
                 </a>
                 <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm leading-relaxed max-w-sm">
-                    Redefining tropical exploration through curated luxury, intelligent recommendations, and seamless travel booking across the Philippine archipelago.
+                    SunnyTrips helps you plan and book trips across the Philippines, with AI recommendations based on your travel preferences.
                 </p>
-                <div class="pt-1 flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>AI-Powered Concierge Ready</span>
-                </div>
             </div>
 
             {{-- Spacer for large screens --}}
@@ -32,9 +28,9 @@
                         <span>Explore</span>
                     </h4>
                     <div class="flex flex-col gap-2.5 text-slate-600 dark:text-slate-400 text-xs sm:text-sm font-medium">
-                        <a href="{{ route('destinations.index') }}" class="hover:text-ocean-600 transition-colors">Islands</a>
-                        <a href="{{ route('hotels.index') }}" class="hover:text-ocean-600 transition-colors">Stays & Resorts</a>
-                        <a href="{{ route('activities.index') }}" class="hover:text-ocean-600 transition-colors">Tours & Activities</a>
+                        <a href="{{ route('destinations.index') }}" class="hover:text-ocean-600 transition-colors">Destinations</a>
+                        <a href="{{ route('hotels.index') }}" class="hover:text-ocean-600 transition-colors">Hotels</a>
+                        <a href="{{ route('activities.index') }}" class="hover:text-ocean-600 transition-colors">Activities & Tours</a>
                         <a href="{{ route('packages.index') }}" class="hover:text-ocean-600 transition-colors">Tour Packages</a>
                         <a href="{{ route('lucky.index') }}" class="hover:text-ocean-600 transition-colors flex items-center gap-1">
                             <span>Feeling Lucky</span>
@@ -43,14 +39,14 @@
                     </div>
                 </div>
 
-                {{-- Column: Concierge --}}
+                {{-- Column: My Account --}}
                 <div class="space-y-3 sm:space-y-4">
                     <h4 class="font-headline text-slate-900 dark:text-slate-100 text-xs font-extrabold tracking-widest uppercase flex items-center gap-1.5">
                         <span class="material-symbols-outlined text-[15px] text-ocean-600">support_agent</span>
-                        <span>Concierge</span>
+                        <span>My Account</span>
                     </h4>
                     <div class="flex flex-col gap-2.5 text-slate-600 dark:text-slate-400 text-xs sm:text-sm font-medium">
-                        <a href="{{ route('reviews.index') }}" class="hover:text-ocean-600 transition-colors">Traveler Reviews</a>
+                        <a href="{{ route('reviews.index') }}" class="hover:text-ocean-600 transition-colors">Reviews</a>
                         @auth
                             <a href="{{ route('dashboard') }}" class="hover:text-ocean-600 transition-colors">My Dashboard</a>
                             <a href="{{ route('bookings.index') }}" class="hover:text-ocean-600 transition-colors">My Bookings</a>
@@ -64,11 +60,11 @@
                     </div>
                 </div>
 
-                {{-- Column: The Office / HQ --}}
+                {{-- Column: Contact --}}
                 <div class="col-span-2 sm:col-span-1 space-y-3 sm:space-y-4">
                     <h4 class="font-headline text-slate-900 dark:text-slate-100 text-xs font-extrabold tracking-widest uppercase flex items-center gap-1.5">
                         <span class="material-symbols-outlined text-[15px] text-ocean-600">business</span>
-                        <span>The Office</span>
+                        <span>Contact</span>
                     </h4>
                     <p class="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed">
                         <span class="whitespace-pre-line">{{ $business['address'] }}</span>
@@ -94,7 +90,7 @@
 
         {{-- Bottom Copyright & Legal Links --}}
         <div class="flex flex-col-reverse sm:flex-row justify-between items-center gap-4 text-slate-400 dark:text-slate-500 text-xs font-medium text-center sm:text-left">
-            <p>© {{ date('Y') }} {{ $business['display_name'] }}. All rights reserved. Made for sun-seekers.</p>
+            <p>© {{ date('Y') }} {{ $business['display_name'] }}. All rights reserved.</p>
             <div class="flex flex-wrap justify-center sm:justify-end gap-x-5 gap-y-2">
                 @php
                     $legalDocs = \App\Models\LegalDocument::orderBy('title')->get();

@@ -57,12 +57,12 @@
 
                 <div class="space-y-2">
                     <h1 class="text-2xl sm:text-3xl font-black text-ink-900 dark:text-slate-100 font-headline tracking-tight">
-                        Finding Stays You'll Love
+                        Preparing your recommendations
                     </h1>
                     <p class="text-sm sm:text-sm text-ink-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed font-body">
-                        We're hand-picking the best spots in
+                        We're ranking hotels and activities in
                         <span class="font-bold text-ink-700 dark:text-slate-300">{{ $destinationName }}</span>
-                        based on your picks. This usually takes just a moment — please wait.
+                        based on your travel preferences. This usually takes a moment.
                     </p>
                 </div>
 
@@ -109,7 +109,7 @@
                     </a>
                     <a href="{{ route('landing') }}"
                        class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl border border-sand-200 dark:border-slate-700 text-ink-500 dark:text-slate-400 hover:bg-sand-100 dark:hover:bg-slate-800 font-bold text-sm transition-colors font-body">
-                        <span>Explore while you wait</span>
+                        <span>Go to home page</span>
                     </a>
                 </div>
 

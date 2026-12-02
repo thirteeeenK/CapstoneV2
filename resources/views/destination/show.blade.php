@@ -42,7 +42,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <span
                             class="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[11px] font-extrabold uppercase tracking-widest border border-white/30">
-                            Sanctuary Location
+                            Destination
                         </span>
                         <span
                             class="px-3 py-1 rounded-full bg-ocean-600/90 backdrop-blur-md text-white text-[11px] font-bold uppercase tracking-wider border border-ocean-400/40 flex items-center gap-1">
@@ -65,7 +65,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 pt-12">
 
             {{-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-            HOTELS SECTION (SANCTUARY STAYS)
+            HOTELS SECTION
             â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• --}}
             <section class="space-y-8">
                 <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-4">
@@ -73,10 +73,10 @@
                         <span class="text-xs font-bold text-ocean-600 tracking-wider uppercase block">WHERE TO
                             STAY</span>
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 font-headline">
-                            Sanctuary Stays
+                            Hotels
                         </h2>
                         <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                            Handpicked luxury resorts and villas in {{ $destination->name }}
+                            Hotels and resorts in {{ $destination->name }}
                         </p>
                     </div>
                     <span
@@ -161,7 +161,7 @@
                                 <div class="p-6 pt-0">
                                     <span
                                         class="w-full py-2.5 px-4 rounded-xl bg-slate-50 dark:bg-slate-800 group-hover:bg-gradient-to-r group-hover:from-ocean-600 group-hover:to-ocean-700 group-hover:text-white text-slate-900 dark:text-slate-100 font-bold text-xs transition-all duration-300 flex items-center justify-between shadow-2xs">
-                                        <span>Explore Sanctuary & Rooms</span>
+                                        <span>View Hotel & Rooms</span>
                                         <span
                                             class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
                                     </span>
@@ -179,10 +179,10 @@
                 <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-4">
                     <div>
                         <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 font-headline">
-                            Experiences & Tours
+                            Activities & Tours
                         </h2>
                         <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                            Unforgettable activities waiting for you at {{ $destination->name }}
+                            Activities and tours in {{ $destination->name }}
                         </p>
                     </div>
                     <span
@@ -348,7 +348,7 @@
                                         @click="window.addToCart('activity', {{ $activity->id }})"
                                         class="w-full py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1 shadow-xs cursor-pointer">
                                         <span class="material-symbols-outlined text-[15px]">shopping_cart</span>
-                                        <span>Add to Trip</span>
+                                        <span>Add to Trip Basket</span>
                                     </button>
                                 </div>
                             </div>

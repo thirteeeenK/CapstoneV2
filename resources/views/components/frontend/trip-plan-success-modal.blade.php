@@ -103,7 +103,7 @@ window.tripPlanSuccessModal = function() {
                 <h3 class="font-display text-lg font-bold tracking-tight text-ink-900"
                     x-text="alreadySaved ? 'Already in Your Trip Plan' : 'Added to your Trip Plan'"></h3>
                 <p class="text-xs text-ink-500 mt-1 font-medium"
-                    x-text="claimed ? 'Saved as a draft under Itinerary (From Chatbot).' : 'Saved to this browser. Sign in and it moves straight into your account.'"></p>
+                    x-text="claimed ? 'Saved as a draft under Chatbot itineraries.' : 'Saved to this browser. Sign in and it moves straight into your account.'"></p>
             </div>
 
             {{-- Draft Details Body --}}

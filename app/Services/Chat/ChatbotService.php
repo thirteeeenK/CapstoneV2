@@ -596,7 +596,7 @@ class ChatbotService
             }
             $section = $this->taskRetrieval->retrieve($task, function () use ($task, $index, $limit, $session, $user, $userLat, $userLng, &$prompts): array {
                 if ($index >= $limit) {
-                    return ['reply' => 'I have kept this part of your request for a follow-up. Please ask it next so I can check it fully.', 'retrieval_outcome' => RetrievalOutcome::make(RetrievalOutcome::Deferred, 'task_limit')];
+                    return ['reply' => "I'll answer this part separately. Please ask it again in your next message so I can check it fully.", 'retrieval_outcome' => RetrievalOutcome::make(RetrievalOutcome::Deferred, 'task_limit')];
                 }
                 if (isset($task['dialogue_message'])) {
                     return ['reply' => $task['dialogue_message'], 'retrieval_outcome' => RetrievalOutcome::make(RetrievalOutcome::Matched, 'dialogue_status')];
@@ -615,7 +615,7 @@ class ChatbotService
                 if ($task['type'] === IntentRouter::OUT_OF_SCOPE) {
                     $topic = self::OUT_OF_SCOPE_TOPICS[$this->intentRouter->outOfScopeTopic($task['query'])] ?? 'that request';
 
-                    return ['reply' => "As for {$topic}, I can't seem to help with that. I can still help with the travel parts of your request.", 'retrieval_outcome' => RetrievalOutcome::make(RetrievalOutcome::Unsupported, 'outside_travel_scope')];
+                    return ['reply' => "As for {$topic}, I can't help with that. I can still help with the travel parts of your request.", 'retrieval_outcome' => RetrievalOutcome::make(RetrievalOutcome::Unsupported, 'outside_travel_scope')];
                 }
                 if ($task['type'] === ConversationPlanner::CLARIFY || isset($task['clarification'])) {
                     return ['reply' => $task['clarification'] ?? 'What would you like me to find for this part of your request?', 'retrieval_outcome' => RetrievalOutcome::make(RetrievalOutcome::NeedsClarification, 'ambiguous_request')];
@@ -635,7 +635,7 @@ class ChatbotService
                 // user gets labelled previews plus the one open question,
                 // rather than an empty section.
                 if (isset($task['requirement']) && ($task['type'] === IntentRouter::ITINERARY_QUERY || ! in_array($task['requirement'], ['budget_period', 'budget_coverage'], true))) {
-                    return ['reply' => 'I am waiting on '.self::requirementLabel($task['requirement']).' for this request.', 'retrieval_outcome' => RetrievalOutcome::make(RetrievalOutcome::NeedsClarification, 'missing_'.$task['requirement'])];
+                    return ['reply' => 'To answer this, I need '.self::requirementLabel($task['requirement']).'.', 'retrieval_outcome' => RetrievalOutcome::make(RetrievalOutcome::NeedsClarification, 'missing_'.$task['requirement'])];
                 }
                 if (isset($task['paused_reason'])) {
                     return ['reply' => $task['paused_reason'], 'retrieval_outcome' => RetrievalOutcome::make(RetrievalOutcome::Deferred, 'detail_undecided')];
@@ -658,12 +658,12 @@ class ChatbotService
                     $budgetQuestion = 'How much of the shared budget should I use for this part, or would you like a combined itinerary?';
                 }
                 if ($budgetQuestion !== null && ($constraints['budget_mode'] ?? 'target') === 'ceiling') {
-                    return ['reply' => 'Your budget covers the whole trip; the allocation for this part is still unknown.', 'budget_clarification' => $budgetQuestion, 'retrieval_outcome' => RetrievalOutcome::make(RetrievalOutcome::NeedsClarification, 'joint_budget_allocation')];
+                    return ['reply' => 'Your budget is for the whole trip. Tell me how much of it to spend on this part so I can apply it.', 'budget_clarification' => $budgetQuestion, 'retrieval_outcome' => RetrievalOutcome::make(RetrievalOutcome::NeedsClarification, 'joint_budget_allocation')];
                 }
                 if (! empty($constraints['max_price']) && $task['budget_basis'] === 'unknown' && in_array($task['type'], self::RECOMMENDATION_INTENTS, true)) {
                     $budgetQuestion = 'Does this budget apply per night, per person, or to the whole trip?';
                     if (($constraints['budget_mode'] ?? 'target') === 'ceiling') {
-                        return ['reply' => 'The budget has not been applied because its basis is still unknown.', 'budget_clarification' => $budgetQuestion, 'retrieval_outcome' => RetrievalOutcome::make(RetrievalOutcome::NeedsClarification, 'missing_budget_basis')];
+                        return ['reply' => "I haven't applied your budget yet. Please tell me if it is per night, per person, or for the whole trip.", 'budget_clarification' => $budgetQuestion, 'retrieval_outcome' => RetrievalOutcome::make(RetrievalOutcome::NeedsClarification, 'missing_budget_basis')];
                     }
                 }
                 if ($budgetQuestion !== null) {
@@ -1227,7 +1227,7 @@ class ChatbotService
                 $topic ??= $this->intentRouter->outOfScopeTopic($clause);
             }
             $declined = self::OUT_OF_SCOPE_TOPICS[$topic] ?? 'the rest of your message';
-            $sections[] = "As for {$declined}, I can't seem to help with that — I stick to travel planning.";
+            $sections[] = "As for {$declined}, I can't help with that — I stick to travel planning.";
             $ordered[] = IntentRouter::OUT_OF_SCOPE;
         }
 
@@ -2063,7 +2063,7 @@ class ChatbotService
     protected function declineReply(?string $topic, bool $overrideAttempt = false): string
     {
         $declined = self::OUT_OF_SCOPE_TOPICS[$topic] ?? 'that';
-        $lead = "I can't seem to help with {$declined}"
+        $lead = "I can't help with {$declined}"
             .($overrideAttempt ? ", and I can't override how I work" : '')
             ." — I'm SunnyBot, and I stick to travel planning with SunnyTrips.";
 
@@ -2368,7 +2368,7 @@ class ChatbotService
 
             return [
                 'blocked' => true,
-                'response' => 'Your message contains content that violates our community guidelines. This incident has been logged for administrator review.',
+                'response' => 'Please avoid sending the same message repeatedly. This message was logged for administrator review.',
             ];
         }
 
@@ -5568,7 +5568,7 @@ class ChatbotService
         $names = DestinationModel::orderBy('name')->pluck('name')->all();
 
         if (empty($names)) {
-            return ['reply' => "We don't have any destinations in our database yet. Please check back soon!"];
+            return ['reply' => 'No destinations are available yet. Please check back later.'];
         }
 
         $formatted = count($names) === 1
@@ -5579,7 +5579,7 @@ class ChatbotService
         $label = $count === 1 ? 'destination' : 'destinations';
 
         return [
-            'reply' => "SunnyTrips focuses on Philippine destinations — currently **{$count} {$label}** powered by our AI recommendations: {$formatted}. Each destination page highlights curated stays and experiences. Ask me about a specific one like \"Tell me about {$names[0]}\" to see hotels, rooms, and things to do!",
+            'reply' => "SunnyTrips focuses on Philippine destinations — currently **{$count} {$label}**: {$formatted}. Each destination page lists its hotels and activities. Ask me about a specific one, like \"Tell me about {$names[0]}\", to see hotels, rooms and things to do.",
         ];
     }
 
@@ -5655,7 +5655,7 @@ class ChatbotService
         }
 
         return [
-            'reply' => "Of course — tap the button below and I'll connect you to a human agent from our team. You can also use **Talk to Admin** at the top of this chat at any time.\n\nWhile you wait, feel free to type your question here so the agent has the context when they join.",
+            'reply' => "Of course. Select the button below and I'll connect you to a support agent from our team. You can also use **Talk to support** at the top of this chat at any time.\n\nWhile you wait, feel free to type your question here so the agent has the context when they join.",
             'suggested_actions' => [
                 ['id' => 'talk-to-agent', 'label' => 'Talk to a human agent', 'handoff' => true],
             ],

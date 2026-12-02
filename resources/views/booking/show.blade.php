@@ -91,7 +91,7 @@
                     SunnyTrips · Booking Details
                 </p>
                 <p class="font-label text-[10px] uppercase font-bold tracking-[0.2em] text-slate-400 dark:text-slate-500">
-                    {{ now()->format('M j, Y') }}
+                    Requested {{ $booking->created_at?->timezone('Asia/Manila')->format('M j, Y') }}
                 </p>
             </div>
 
@@ -176,7 +176,7 @@
                             </div>
                         </div>
                         <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 font-headline">
-                            Your request is on the captain's desk
+                            Your booking request is under review
                         </h1>
                         <p class="text-sm sm:text-[15px] text-slate-800/80 mt-3 max-w-xl mx-auto font-medium leading-relaxed">
                             We received your itinerary and are verifying availability right now.
@@ -231,12 +231,12 @@
                             </span>
                         </div>
                         <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 font-headline">
-                            {{ $status === 'paid' ? 'Your booking is confirmed' : 'A journey well traveled' }}
+                            {{ $status === 'paid' ? 'Your booking is confirmed' : 'Trip completed' }}
                         </h1>
                         <p class="text-sm sm:text-[15px] text-slate-800/80 mt-3 max-w-xl mx-auto font-medium leading-relaxed">
                             {{ $status === 'paid'
                                 ? 'Payment received — your itinerary is locked in. Keep this confirmation handy for check-in.'
-                                : 'Your trip has been completed. Thank you for traveling with SunnyTrips — until the next island.' }}
+                                : 'Your trip is complete. Thank you for booking with SunnyTrips — you can now leave a review.' }}
                         </p>
                     @elseif ($status === 'rejected')
                         <div class="mx-auto mb-6 w-32 h-32 -rotate-6 rounded-[1.4rem] border-4 border-double border-white/70 bg-white/10 backdrop-blur-md flex flex-col items-center justify-center shadow-lg">
@@ -244,7 +244,7 @@
                             <span class="font-headline text-[11px] font-black uppercase tracking-[0.3em] text-white mt-1">Declined</span>
                         </div>
                         <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 font-headline">
-                            We couldn't make this one work
+                            Your booking request was declined
                         </h1>
                         <p class="text-sm sm:text-[15px] text-slate-800/70 mt-3 max-w-xl mx-auto font-medium leading-relaxed">
                             {{ $booking->rejection_reason ? 'Your booking request was declined.' : 'The requested items are unavailable for your dates.' }}
@@ -256,7 +256,7 @@
                             </div>
                         @endif
                         <p class="text-sm sm:text-[15px] text-slate-800/70 mt-3 max-w-xl mx-auto font-medium leading-relaxed">
-                            No payment was taken — your items are back in the basket if you'd like to adjust.
+                            No payment was taken — your items are back in your Trip Basket if you'd like to adjust them.
                         </p>
                     @elseif($status === 'cancellation_requested')
                         <div class="mx-auto mb-6 w-32 h-32 -rotate-6 rounded-[1.4rem] border-4 border-double border-white/70 bg-white/10 backdrop-blur-md flex flex-col items-center justify-center shadow-lg">
@@ -290,7 +290,7 @@
                             </span>
                         </div>
                         <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 font-headline">
-                            {{ $status === 'cancelled' ? 'This journey was cancelled' : 'This booking has expired' }}
+                            {{ $status === 'cancelled' ? 'This booking was cancelled' : 'This booking has expired' }}
                         </h1>
                             @if ($status === 'cancelled')
                                 <p class="text-sm sm:text-[15px] text-slate-800/70 mt-3 max-w-xl mx-auto font-medium leading-relaxed">
@@ -317,7 +317,7 @@
                                 </p>
                             @else
                                 <p class="text-sm sm:text-[15px] text-slate-800/70 mt-3 max-w-xl mx-auto font-medium leading-relaxed">
-                                    Payment wasn't completed by the agreed payment deadline, so the dates were released. You can rebook anytime — your items are ready to go back in the basket.
+                                    Payment wasn't completed by the agreed payment deadline, so the dates were released. You can rebook anytime — you can add these items back to your Trip Basket.
                                 </p>
                             @endif
                     @endif
@@ -391,7 +391,7 @@
                                     <span class="material-symbols-outlined text-[20px]">payments</span>
                                 </span>
                                 <div>
-                                    <h2 class="font-headline text-base font-bold text-slate-900 dark:text-slate-100">Secure Payment</h2>
+                                    <h2 class="font-headline text-base font-bold text-slate-900 dark:text-slate-100">Pay for this booking</h2>
                                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">Choose how you'd like to pay — your reservation is held until the deadline.</p>
                                 </div>
                             </div>
@@ -433,7 +433,7 @@
                 {{-- LEFT: itinerary + manifest --}}
                 <div class="lg:col-span-2 space-y-6">
 
-                    {{-- 1. Expedition Itinerary --}}
+                    {{-- 1. Booked items --}}
                     <section class="bg-white dark:bg-slate-900 rounded-3xl border border-sand-200/80 dark:border-slate-700/80 shadow-xs overflow-hidden">
                         <header class="px-6 sm:px-8 pt-6 pb-4 border-b border-sand-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
                             <div class="flex items-center gap-3">
@@ -441,7 +441,7 @@
                                     <span class="w-8 h-8 rounded-xl bg-ocean-50 dark:bg-ocean-900/50 text-ocean-600 border border-ocean-100 dark:border-ocean-800 flex items-center justify-center">
                                         <span class="material-symbols-outlined text-[18px]">luggage</span>
                                     </span>
-                                    Expedition Itinerary
+                                    Booked items
                                 </h2>
                                 <span class="font-label text-[10px] uppercase font-bold tracking-[0.15em] text-slate-400 dark:text-slate-500">
                                     {{ $booking->items->count() }} {{ Str::plural('item', $booking->items->count()) }}
@@ -502,7 +502,7 @@
                         @include('trip-planner._booking-itinerary')
                     </section>
 
-                    {{-- 2. Ship Manifest --}}
+                    {{-- 2. Guest list --}}
                     @if(!empty($booking->guest_manifest) && is_array($booking->guest_manifest) && count($booking->guest_manifest) > 0)
                         <section class="bg-white dark:bg-slate-900 rounded-3xl border border-sand-200/80 dark:border-slate-700/80 shadow-xs overflow-hidden">
                             <header class="px-6 sm:px-8 pt-6 pb-4 border-b border-sand-100 dark:border-slate-800 flex items-center justify-between gap-3">
@@ -510,7 +510,7 @@
                                     <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center">
                                         <span class="material-symbols-outlined text-[18px]">groups</span>
                                     </span>
-                                    Ship Manifest
+                                    Guest list
                                 </h2>
                                 <span class="font-label text-[10px] uppercase font-bold tracking-[0.15em] text-slate-400 dark:text-slate-500">
                                     {{ count($booking->guest_manifest) }} {{ Str::plural('guest', count($booking->guest_manifest)) }}
@@ -538,12 +538,12 @@
                         </section>
                     @endif
 
-                    {{-- 3. Journey stepper (pending / approved) --}}
+                    {{-- 3. Next-steps stepper (pending / approved) --}}
                     @if (in_array($status, ['pending', 'approved'], true))
                         @php
                             $journey = [
-                                ['label' => 'Request received', 'desc' => 'Your request landed on our desk.', 'state' => 'done'],
-                                ['label' => 'Availability check', 'desc' => 'Crew verifies dates, rooms & tours.', 'state' => $status === 'pending' ? 'current' : 'done'],
+                                ['label' => 'Request received', 'desc' => 'We received your request.', 'state' => 'done'],
+                                ['label' => 'Availability check', 'desc' => 'Our team checks availability for your dates, rooms and tours.', 'state' => $status === 'pending' ? 'current' : 'done'],
                                 ['label' => 'Approved & notified', 'desc' => 'You\'ll get an email with your payment link.', 'state' => $status === 'pending' ? 'todo' : 'done'],
                                 ['label' => 'Pay to confirm', 'desc' => 'Pay before the agreed payment deadline.', 'state' => $status === 'pending' ? 'todo' : 'current'],
                             ];
@@ -553,7 +553,7 @@
                                 <span class="w-8 h-8 rounded-xl bg-ocean-50 dark:bg-ocean-900/50 text-ocean-600 border border-ocean-100 dark:border-ocean-800 flex items-center justify-center">
                                     <span class="material-symbols-outlined text-[18px]">explore</span>
                                 </span>
-                                The Journey Ahead
+                                What happens next
                             </h2>
 
                             <ol class="grid grid-cols-1 sm:grid-cols-4 gap-4">
@@ -593,13 +593,13 @@
                 {{-- RIGHT: ledger rail --}}
                 <div class="space-y-6">
 
-                    {{-- Captain's ledger --}}
+                    {{-- Booking summary --}}
                     <section class="bg-white dark:bg-slate-900 rounded-3xl border border-sand-200/80 dark:border-slate-700/80 shadow-xs p-6">
                         <h2 class="font-headline text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2 mb-4">
                             <span class="w-7 h-7 rounded-lg bg-sand-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-sand-200 dark:border-slate-700 flex items-center justify-center">
                                 <span class="material-symbols-outlined text-[15px]">menu_book</span>
                             </span>
-                            Captain's Ledger
+                            Booking summary
                         </h2>
                         <dl class="space-y-2.5 text-xs">
                             <div class="flex items-center justify-between gap-2">
@@ -607,13 +607,13 @@
                                 <dd>
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider {{ $t['chip'] }}">
                                         <span class="w-1.5 h-1.5 rounded-full {{ $t['dot'] }}"></span>
-                                        {{ ucfirst($status) }}
+                                        {{ ucfirst(str_replace('_', ' ', $status)) }}
                                     </span>
                                 </dd>
                             </div>
                             <div class="flex items-center justify-between gap-2">
                                 <dt class="text-slate-400 dark:text-slate-500 font-medium">Payment</dt>
-                                <dd class="font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">{{ $booking->payment_status }}</dd>
+                                <dd class="font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">{{ ['unpaid' => 'Unpaid', 'partial' => 'Partially paid', 'paid' => 'Paid', 'refunded' => 'Refunded'][$booking->payment_status] ?? ucfirst(str_replace('_', ' ', (string) $booking->payment_status)) }}</dd>
                             </div>
                             @if ($booking->payment_method)
                                 <div class="flex items-center justify-between gap-2">
@@ -724,13 +724,13 @@
                     </section>
                     @endif
 
-                    {{-- Settlement --}}
+                    {{-- Price breakdown --}}
                     <section class="bg-white dark:bg-slate-900 rounded-3xl border border-sand-200/80 dark:border-slate-700/80 shadow-xs p-6">
                         <h2 class="font-headline text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2 mb-4">
                             <span class="w-7 h-7 rounded-lg bg-sand-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-sand-200 dark:border-slate-700 flex items-center justify-center">
                                 <span class="material-symbols-outlined text-[15px]">receipt_long</span>
                             </span>
-                            Settlement
+                            Price breakdown
                         </h2>
 
                         @php
@@ -991,7 +991,7 @@
                                     <p class="text-xs font-bold text-slate-900 dark:text-slate-100 font-headline">
                                         {{ ucfirst(str_replace('_', ' ', $event->to_status)) }}
                                         @if($event->from_status)
-                                            <span class="text-slate-400 dark:text-slate-500 font-medium">(was {{ $event->from_status }})</span>
+                                            <span class="text-slate-400 dark:text-slate-500 font-medium">(was {{ str_replace('_', ' ', $event->from_status) }})</span>
                                         @endif
                                     </p>
                                     @if($event->note)
@@ -1008,7 +1008,7 @@
 
                 {{-- Colophon --}}
                 <p class="text-center font-label text-[10px] uppercase font-bold tracking-[0.25em] text-slate-400 dark:text-slate-500 pt-2">
-                    SunnyTrips · Curated island escapes, verified before payment
+                    SunnyTrips · Philippine travel booking
                 </p>
             </div>
         </div>

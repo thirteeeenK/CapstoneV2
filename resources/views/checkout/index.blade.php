@@ -109,7 +109,7 @@
     $firstRoomBasePax = $firstRoomBasePax ?? 2;
 @endphp
 
-<x-frontend.layout :title="'Checkout & Passenger Manifest — SunnyTrips'" :hide-chat-widget="true">
+<x-frontend.layout :title="'Review & Submit Booking Request — SunnyTrips'" :hide-chat-widget="true">
     <x-tour name="traveler.checkout" />
     <div x-data="checkoutEngine({{ (float) $totalAmount }}, {{ json_encode($roomInstances) }}, {{ json_encode($categoryRules) }})"
         @manifest-pricing-updated.window="updateManifestPricing($event.detail)"
@@ -122,10 +122,10 @@
                 <span>/</span>
                 <a href="{{ route('cart.index') }}" class="hover:text-sky-600 transition">Trip Basket</a>
                 <span>/</span>
-                <span class="text-slate-800">Final Checkout</span>
+                <span class="text-slate-800">Checkout</span>
             </nav>
             <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight font-headline">
-                Finalize Travel Booking
+                Review & submit booking request
             </h1>
         </div>
 
@@ -153,7 +153,7 @@
                                     <span class="material-symbols-outlined text-base sm:text-lg">badge</span>
                                 </div>
                                 <div>
-                                    <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 font-headline">Lead Guest Contact Details</h3>
+                                    <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 font-headline">Lead Traveler Contact Details</h3>
                                     <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">We will send your booking confirmation, payment updates, and itinerary here.</p>
                                 </div>
                             </div>
@@ -226,7 +226,7 @@
                                     </p>
                                 @else
                                     <h3 class="text-[13px] sm:text-[15px] font-bold text-slate-900 dark:text-slate-100 font-headline">
-                                        {{ $manifest['type'] === 'room' ? 'Hotel Guest Manifest' : 'Passenger Manifest' }}
+                                        {{ $manifest['type'] === 'room' ? 'Hotel guest list' : 'Participant list' }}
                                     </h3>
                                     <p class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">
                                         <span
@@ -300,12 +300,12 @@
                                                     <label
                                                         class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-0.5 uppercase tracking-wider">Full Name *</label>
                                                     <input type="text" x-model="p.full_name" @input="notifyManifestChange()"
-                                                        :placeholder="i === 0 ? 'Lead traveler name' : 'Full Name as in ID'"
+                                                        :placeholder="i === 0 ? 'Lead traveler name' : 'Full name (as shown on a valid ID)'"
                                                         class="w-full px-3.5 py-2.5 sm:py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-base sm:text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20">
                                                 </div>
                                                 <div>
                                                     <label
-                                                        class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-0.5 uppercase tracking-wider">Passenger Category *</label>
+                                                        class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-0.5 uppercase tracking-wider">{{ $manifest['type'] === 'room' ? 'Guest type' : 'Participant type' }} *</label>
                                                     <select x-model="p.category" @change="notifyManifestChange()"
                                                         class="w-full px-3.5 py-2.5 sm:py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-base sm:text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20">
                                                         @foreach($categoryRules as $rule)
@@ -356,7 +356,7 @@
                     </div>
                 @endforeach
 
-                {{-- 2. Simplified Passenger Summary for Activities & Airport Transfers --}}
+                {{-- 2. Participant summary for activities & add-ons --}}
                 @php
                     $nonRoomItems = $cartItems->filter(fn($ci) => in_array($ci->item_type, ['activity', 'addon']));
                 @endphp
@@ -366,7 +366,7 @@
                         <div class="flex items-center gap-2">
                             <span class="material-symbols-outlined text-sky-600 text-lg">confirmation_number</span>
                             <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
-                                Activities & Transfers Passenger Summary
+                                Activity & add-on participants
                             </h3>
                         </div>
 
@@ -374,7 +374,6 @@
                             @php
                                 $pax = max(1, (int) ($cItem->selected_pax ?: 1));
                                 $isTransfer = $cItem->item_type === 'addon';
-                                $badgeSummary = $isTransfer ? "Transfer for {$pax} Pax" : "Participants: {$pax}";
                             @endphp
 
                             <div
@@ -390,8 +389,8 @@
                                             {{ $cItem->item_title }}
                                         </h4>
                                         <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5 truncate">
-                                            {{ $cItem->location_name ?: 'Boracay Island' }} •
-                                            {{ $isTransfer ? 'Airport to Hotel Roundtrip Transfer' : 'Activity Experience' }}
+                                            @if($cItem->location_name){{ $cItem->location_name }} • @endif
+                                            {{ $isTransfer ? 'Add-on' : 'Activity' }}
                                         </p>
                                     </div>
                                 </div>
@@ -401,9 +400,8 @@
                                         class="inline-flex items-center gap-1.5 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full {{ $isTransfer ? ' bg-violet-50 dark:bg-violet-950/60 text-violet-800 dark:text-violet-100 border-violet-200 dark:border-violet-800' : ' bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-100 border-teal-200 dark:border-teal-800' }} border text-[11px] sm:text-xs font-bold w-fit">
                                         <span
                                             class="material-symbols-outlined text-[14px] sm:text-[15px] {{ $isTransfer ? 'text-violet-600' : 'text-teal-600' }}">group</span>
-                                        <span>Booked for {{ $pax }} Pax</span>
+                                        <span>{{ $pax }} {{ \Illuminate\Support\Str::plural('participant', $pax) }}</span>
                                     </span>
-                                    <span class="text-[10px] font-medium text-slate-500 dark:text-slate-400">{{ $badgeSummary }}</span>
                                 </div>
                             </div>
                         @endforeach
@@ -450,7 +448,7 @@
                     <h3
                         class="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2.5 font-headline flex items-center gap-1.5">
                         <span class="material-symbols-outlined text-sky-600 text-base">receipt_long</span>
-                        <span>Itinerary Order Breakdown</span>
+                        <span>Order summary</span>
                     </h3>
 
                     {{-- Cart Items Snapshot List --}}
@@ -573,7 +571,7 @@
 
                         <div
                             class="flex items-center justify-between text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 pt-1.5 border-t border-slate-200 dark:border-slate-700">
-                            <span>Total Net Amount</span>
+                            <span>Total amount</span>
                             <span class="text-sm sm:text-base font-headline font-black text-sky-900 dark:text-sky-100"
                                 x-text="formattedTotalNet">₱{{ number_format($totalAmount, 2) }}</span>
                         </div>
@@ -590,7 +588,7 @@
                     </button>
 
                     <p class="text-[10px] text-center text-slate-400 dark:text-slate-500 font-medium leading-tight">
-                        By confirming, you agree to SunnyTrips terms, cancellation policies, and traveler guidelines.
+                        By submitting this request, you agree to the SunnyTrips <a href="{{ route('terms') }}" target="_blank" class="underline hover:text-slate-600">terms and cancellation policy</a>.
                     </p>
                 </div>
             </div>
@@ -598,7 +596,7 @@
             {{-- Mobile sticky submit bar — keeps the total + CTA reachable without scrolling the whole manifest --}}
             <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/95 dark:bg-slate-900/95 backdrop-blur px-4 py-3 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] flex items-center gap-3 font-body">
                 <div class="flex-1 min-w-0">
-                    <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Net Amount</p>
+                    <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total amount</p>
                     <p class="font-display text-lg font-bold text-sky-900 dark:text-sky-100 truncate"
                         x-text="formattedTotalNet">₱{{ number_format($totalAmount, 2) }}</p>
                 </div>

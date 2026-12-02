@@ -1,13 +1,13 @@
 @extends('layouts.admin')
 
-@section('title', 'Edit Lucky Campaign | SunnyTrips Admin')
+@section('title', 'Edit Promotion | SunnyTrips Admin')
 
 @section('content')
     <div class="max-w-4xl mx-auto pb-12 font-body">
         <div class="mb-6">
             <a href="{{ route('admin.promotions.index') }}" class="text-xs font-bold text-sky-600 hover:underline flex items-center gap-1 mb-1">
                 <span class="material-symbols-outlined text-sm">arrow_back</span>
-                <span>Back to Lucky Promotions</span>
+                <span>Back to Promotions</span>
             </a>
             <h1 class="text-xl sm:text-2xl font-bold text-slate-900 font-headline">Edit {{ $promotion->name }}</h1>
             <p class="text-xs text-slate-500 mt-1">Changes apply to discounts won from now on. Discounts already won, and bookings that reserved them, keep the terms recorded when they were won.</p>

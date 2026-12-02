@@ -41,14 +41,13 @@
                     <div
                         class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-200 text-xs font-bold uppercase tracking-widest border border-amber-200 dark:border-amber-900/60">
                         <span class="material-symbols-outlined text-[16px] text-amber-600">card_travel</span>
-                        <span>Curated Tour Packages & Promos</span>
+                        <span>Tour Packages & Promos</span>
                     </div>
                     <h1 class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-slate-100 font-headline tracking-tight">
-                        All-Inclusive Vacation Deals
+                        Tour Packages
                     </h1>
                     <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-body leading-relaxed">
-                        Save big on complete island getaways combining flights, luxury hotel stays, roundtrip airport
-                        transfers, and guided island hopping adventures.
+                        Packages that combine hotel stays, transfers and guided activities in one booking.
                     </p>
                 </div>
 
@@ -236,7 +235,7 @@
                                     @click="window.addToCart('package', {{ $pkg->id }}, { quantity: {{ $pkg->min_pax ?: 2 }}, selected_pax: {{ $pkg->min_pax ?: 2 }} })"
                                     class="w-full py-2.5 px-2 sm:px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs transition-colors flex items-center justify-center gap-1 shadow-xs cursor-pointer">
                                     <span class="material-symbols-outlined text-[16px]">shopping_cart</span>
-                                    <span class="truncate">Add to Trip</span>
+                                    <span class="truncate">Add to Trip Basket</span>
                                 </button>
                             </div>
                         </div>

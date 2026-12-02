@@ -10,14 +10,14 @@
             <section class="min-w-0 border-r border-sand-200 dark:border-slate-700">
                 <div class="p-5 sm:p-8 bg-white dark:bg-slate-950 border-b border-sand-200 dark:border-slate-700">
                     <p class="text-xs font-bold uppercase tracking-widest text-ocean-700 dark:text-ocean-300">SunnyTrips · Your island, your pace</p>
-                    <h1 class="mt-2 font-headline text-2xl sm:text-3xl font-bold tracking-tight">Plan your island days</h1>
+                    <h1 class="mt-2 font-headline text-2xl sm:text-3xl font-bold tracking-tight">Plan your trip day by day</h1>
                     <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Choose your stay and experiences. We’ll arrange them around real routes and the forecast.</p>
                     <a href="#planner-map" class="lg:hidden mt-3 inline-flex min-h-11 items-center text-sm font-bold text-ocean-700 dark:text-ocean-300">View destination map ↓</a>
                     <div class="mt-5 flex flex-wrap items-center gap-3">
                         <label for="saved-plan" class="text-sm font-semibold">Saved trips</label>
                         <select id="saved-plan" x-model="savedPlanId" @change="if ($event.target.value) openPlan($event.target.value)" :disabled="busy" class="min-w-0 max-w-full rounded-lg border-sand-300 dark:bg-slate-800 text-sm">
                             <option value="">Open a saved trip</option>
-                            <optgroup label="Itinerary (From Chatbot)"><template x-for="saved in savedPlans.filter(item => item.source === 'chatbot')" :key="saved.id"><option :value="saved.id" x-text="savedPlanLabel(saved)"></option></template></optgroup>
+                            <optgroup label="Chatbot itineraries"><template x-for="saved in savedPlans.filter(item => item.source === 'chatbot')" :key="saved.id"><option :value="saved.id" x-text="savedPlanLabel(saved)"></option></template></optgroup>
                             <optgroup label="My other trips"><template x-for="saved in savedPlans.filter(item => item.source !== 'chatbot')" :key="saved.id"><option :value="saved.id" x-text="savedPlanLabel(saved)"></option></template></optgroup>
                         </select>
                         <button type="button" x-show="hasMorePlans" @click="loadMorePlans()" :disabled="busy" class="min-h-11 px-3 text-sm font-bold text-ocean-700 dark:text-ocean-300">Load more trips</button>
@@ -95,7 +95,7 @@
                                     <p x-show="listing.location_precision === 'approximate'" class="mt-2 text-xs text-amber-700 dark:text-amber-300">Approximate location — pinned at the destination centre until the exact meeting point is added, so travel times will be estimates.</p>
                                     <div class="mt-3 flex flex-wrap gap-2">
                                         <button type="button" x-show="listing.type === 'activity' || listing.type === 'room'" @click="listing.type === 'room' ? $store.preview.openRoomById(listing.id, 'planner') : $store.preview.openActivityById(listing.id, 'planner')" :disabled="$store.preview.loading || $store.preview.loadingActivity" class="min-h-11 rounded-lg border border-sand-300 dark:border-slate-600 px-4 py-2 text-sm font-bold text-slate-700 dark:text-slate-200">Preview</button>
-                                        <button type="button" @click="listing.type === 'hotel' ? chooseHotel(listing) : edit(listing)" :disabled="busy" class="min-h-11 rounded-lg border border-ocean-700 px-4 py-2 text-sm font-bold text-ocean-700 dark:text-ocean-300" x-text="listing.type === 'hotel' ? 'Select hotel & view rooms' : (selected(listing) ? 'Edit choice' : 'Add to my trip')"></button>
+                                        <button type="button" @click="listing.type === 'hotel' ? chooseHotel(listing) : edit(listing)" :disabled="busy" class="min-h-11 rounded-lg border border-ocean-700 px-4 py-2 text-sm font-bold text-ocean-700 dark:text-ocean-300" x-text="listing.type === 'hotel' ? 'Select hotel & view rooms' : (selected(listing) ? 'Edit choice' : 'Add to Trip Planner')"></button>
                                     </div>
                                 </div>
                             </article>
@@ -130,7 +130,7 @@
                     <div x-show="tab === 'itinerary'" x-cloak>
                         <template x-if="draftItinerary"><div class="space-y-4">
                             @include('components.frontend.chat-itinerary-summary', ['suggestionExpression' => 'draftItinerary.snapshot'])
-                            <h2 class="font-headline text-xl font-bold">Itinerary (From Chatbot)</h2>
+                            <h2 class="font-headline text-xl font-bold">Chatbot itinerary</h2>
                             <p class="text-sm font-bold" x-text="plan?.start_date ? 'Draft — schedule not checked' : 'Draft — dates not selected'"></p>
                             <p class="text-sm text-slate-600 dark:text-slate-300" x-text="draftItinerary.snapshot.notice"></p>
                             <p class="text-sm text-slate-600 dark:text-slate-300" x-text="draftItinerary.snapshot.weather_notice"></p>
@@ -157,11 +157,11 @@
                                 <a :href="documentUrl()" class="min-h-11 rounded-lg border border-sand-300 px-4 py-2.5 text-sm font-bold">Download PDF</a>
                                 <a :href="documentUrl(true)" target="_blank" rel="noopener" class="min-h-11 rounded-lg border border-sand-300 px-4 py-2.5 text-sm font-bold">Print view</a>
                                 <button type="button" @click="email()" :disabled="busy" class="min-h-11 rounded-lg border border-sand-300 px-4 py-2.5 text-sm font-bold">Email itinerary</button>
-                            <button type="button" @click="transfer()" :disabled="busy || arrivalTooSoon(startDate)" aria-describedby="trip-booking-date-hint" class="min-h-11 rounded-lg bg-ocean-700 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">Add to Trip</button>
+                            <button type="button" @click="transfer()" :disabled="busy || arrivalTooSoon(startDate)" aria-describedby="trip-booking-date-hint" class="min-h-11 rounded-lg bg-ocean-700 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">Add to Trip Basket</button>
                                 <a href="{{ route('cart.index') }}" class="min-h-11 px-3 py-2.5 text-sm font-bold text-ocean-700 dark:text-ocean-300">Open Trip Basket →</a>
                             </div>
-                            <div aria-label="What Add to Trip includes" class="mt-3 rounded-lg bg-sand-100 dark:bg-slate-800 p-3 text-sm">
-                                <p class="font-semibold">Add to Trip includes</p>
+                            <div aria-label="What Add to Trip Basket includes" class="mt-3 rounded-lg bg-sand-100 dark:bg-slate-800 p-3 text-sm">
+                                <p class="font-semibold">Add to Trip Basket includes</p>
                                 <p class="mt-1 text-slate-600 dark:text-slate-300" x-text="basketPreview().added.join(', ') || 'Nothing bookable yet — add a room or an activity that fits on a day.'"></p>
                                 <p x-show="basketPreview().skipped.length" class="mt-2 text-amber-800 dark:text-amber-300" x-text="'Not added because they are not on a day: ' + basketPreview().skipped.join(', ')"></p>
                                 <p class="mt-2 text-xs text-slate-500">Hotel bases are planning choices and are not booked.</p>
@@ -238,7 +238,7 @@
                                     </div>
                                 </template>
                             </div>
-                            <details class="mt-6 border-t border-sand-200 dark:border-slate-700 pt-4" open><summary class="min-h-11 py-2 font-headline font-bold cursor-pointer">Strategic report</summary><template x-for="(paragraph, key) in itinerary.snapshot.report" :key="key"><p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400" x-text="paragraph"></p></template></details>
+                            <details class="mt-6 border-t border-sand-200 dark:border-slate-700 pt-4" open><summary class="min-h-11 py-2 font-headline font-bold cursor-pointer">Trip summary</summary><template x-for="(paragraph, key) in itinerary.snapshot.report" :key="key"><p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400" x-text="paragraph"></p></template></details>
                         </div></template>
                         <p x-show="!itinerary && !draftItinerary" class="text-sm text-slate-500">Add your choices, then generate a schedule to see the day-by-day plan and its reasoning.</p>
                     </div>
@@ -305,7 +305,7 @@
                         <p class="mt-1 text-[11px] text-slate-400" x-text="editing?.per_person ? 'Priced per traveler.' : 'One flat charge regardless of the number of travelers.'"></p>
                     </div>
                     <p x-show="error" x-text="error" role="alert" class="text-sm text-rose-700 dark:text-rose-300"></p>
-                    <button type="submit" :disabled="busy" class="w-full min-h-11 rounded-lg bg-ocean-700 p-3 font-bold text-white disabled:opacity-50">Save to my trip</button>
+                    <button type="submit" :disabled="busy" class="w-full min-h-11 rounded-lg bg-ocean-700 p-3 font-bold text-white disabled:opacity-50">Add to Trip Planner</button>
                 </form>
             </section>
         </div>

@@ -59,8 +59,8 @@
             {{-- Bottom brand statement --}}
             <div class="relative z-10 self-end w-full px-12 pb-14">
                 <p class="font-headline text-white/90 text-[1.75rem] leading-snug font-semibold">
-                    "Discover the Islands<br>
-                    <em class="font-light">Worth Getting Lost In."</em>
+                    Plan and book your<br>
+                    <em class="font-light">Philippine trip.</em>
                 </p>
                 <div class="mt-4 flex items-center gap-2">
                     <span class="block w-6 h-px bg-white/40"></span>

@@ -24,7 +24,7 @@
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-1.5 mb-1">
                         <span class="inline-flex items-center rounded-md bg-ocean-50 dark:bg-ocean-900/50 text-ocean-800 dark:text-ocean-100 border border-ocean-100 dark:border-ocean-800 px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase"
-                              x-text="item.item_type">
+                              x-text="({ room: 'Room', activity: 'Activity', package: 'Package', addon: 'Add-on' })[item.item_type] || item.item_type">
                         </span>
                         <template x-if="item.location_name">
                             <span class="inline-flex items-center gap-0.5 text-[11px] font-medium text-ink-500">

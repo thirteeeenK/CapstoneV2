@@ -49,14 +49,14 @@
                 </div>
             </div>
 
-            {{-- Action button (Talk to Admin / Talk to SunnyBot) — INNER X REMOVED! --}}
+            {{-- Action button (Talk to support / Talk to SunnyBot) — INNER X REMOVED! --}}
             <div class="flex items-center gap-1.5 relative z-10">
                 <button @click="onControlButton()"
                     x-show="!handoffStatus || handoffStatus === 'active' || handoffStatus === 'resolved'"
                     class="bg-slate-800/90 hover:bg-slate-700 text-slate-200 hover:text-white transition-all text-[11px] px-3 py-1.5 border border-slate-700/80 rounded-xl font-headline font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
-                    :title="handoffStatus === 'active' ? 'Return to SunnyBot' : 'Talk to a human agent'">
+                    :title="handoffStatus === 'active' ? 'Return to SunnyBot' : 'Talk to a support agent'">
                     <span class="material-symbols-outlined text-[15px] text-ocean-400">headset_mic</span>
-                    <span x-text="handoffStatus === 'active' ? 'Talk to SunnyBot' : 'Talk to Admin'"></span>
+                    <span x-text="handoffStatus === 'active' ? 'Talk to SunnyBot' : 'Talk to support'"></span>
                 </button>
             </div>
         </div>
@@ -67,7 +67,7 @@
             <template x-if="handoffStatus === 'pending'">
                 <div class="bg-amber-50 dark:bg-amber-950/60 border border-amber-200/90 dark:border-amber-800 rounded-2xl p-3 shadow-xs">
                     <p class="text-xs text-amber-800 dark:text-amber-100 font-body leading-relaxed">
-                        <span class="font-bold">Waiting for an agent...</span> An administrator will be with you
+                        <span class="font-bold">Waiting for an agent...</span> A support agent will be with you
                         shortly. SunnyBot stays available while you wait. Ticket: <span
                             class="font-mono font-bold text-amber-900 dark:text-amber-100" x-text="handoffTicket"></span>
                     </p>
@@ -80,7 +80,7 @@
             <template x-if="handoffStatus === 'active'">
                 <div class="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/90 dark:border-emerald-800 rounded-2xl p-3 shadow-xs">
                     <p class="text-xs text-emerald-800 dark:text-emerald-100 font-body leading-relaxed"><span class="font-bold">You're
-                            chatting with a human agent.</span> They will respond shortly.</p>
+                            chatting with a support agent.</span> They will respond shortly.</p>
                 </div>
             </template>
         </div>
@@ -131,7 +131,7 @@
                         </div>
                         <p class="text-[10px] text-slate-400 dark:text-slate-500 text-center flex items-center justify-center gap-1">
                             <span class="material-symbols-outlined text-[13px]" aria-hidden="true">headset_mic</span>
-                            Need a person? Tap Talk to Admin above any time.
+                            Need a person? Select Talk to support above at any time.
                         </p>
                     </div>
                     <button @click="dismissGuide()"
@@ -352,7 +352,7 @@
                                                     <button
                                                         @click="addToBasket('package', pkg.id, { quantity: pkg.min_pax || 2, selected_pax: pkg.min_pax || 2 })"
                                                         class="flex-1 text-[11px] bg-amber-500 text-slate-950 font-bold px-2 py-1.5 rounded-lg hover:bg-amber-600 transition-colors font-headline cursor-pointer">+
-                                                        Add to Trip</button>
+                                                        Add to Trip Basket</button>
                                                 </div>
                                             </div>
                                         </template>
@@ -445,7 +445,7 @@
                                                 </template>
                                                 <div class="flex flex-wrap gap-2 pt-1">
                                                     <button type="button" @click="acceptLucky(msg.lucky)" :disabled="acceptingLucky"
-                                                        class="min-h-11 rounded-lg bg-ocean-700 px-3 py-2 font-bold text-white disabled:opacity-60">Add to Trip</button>
+                                                        class="min-h-11 rounded-lg bg-ocean-700 px-3 py-2 font-bold text-white disabled:opacity-60">Add to Trip Basket</button>
                                                     <button type="button" x-show="msg.lucky.plan_url" @click="planLucky(msg.lucky)" class="min-h-11 px-2 font-bold text-ocean-700 dark:text-ocean-300 underline underline-offset-4">Check daily schedule</button>
                                                     <a :href="msg.lucky.page_url" class="inline-flex min-h-11 items-center px-2 font-bold text-ocean-700 dark:text-ocean-300">Open Lucky page</a>
                                                 </div>
@@ -529,7 +529,7 @@
                                                 class="min-h-11 rounded-lg bg-ocean-700 px-4 py-2 font-bold text-white disabled:opacity-50">Update my saved plan</button>
                                             <button type="button" @click="saveItineraryPlan(msg.itinerary_suggestion, $el)" :disabled="savingTripPlan === msg.itinerary_suggestion.id"
                                                 :class="replaceablePlanId(msg.itinerary_suggestion) ? 'border border-ocean-700 text-ocean-700 dark:text-ocean-300' : 'bg-ocean-700 text-white'"
-                                                class="min-h-11 rounded-lg px-4 py-2 font-bold disabled:opacity-50" x-text="replaceablePlanId(msg.itinerary_suggestion) ? 'Save as a new plan' : 'Add to Trip Plan'"></button>
+                                                class="min-h-11 rounded-lg px-4 py-2 font-bold disabled:opacity-50" x-text="replaceablePlanId(msg.itinerary_suggestion) ? 'Save as a new plan' : 'Save to Trip Planner'"></button>
                                         </div>
                                         <a data-trip-plan-return-focus x-show="typeof savedTripPlans[msg.itinerary_suggestion.id] === 'string'" :href="savedTripPlans[msg.itinerary_suggestion.id] || '#'" class="inline-flex min-h-11 items-center font-bold text-ocean-700 dark:text-ocean-300">Saved — View Trip Plan</a>
                                         <p x-show="savedTripPlans[msg.itinerary_suggestion.id] === true" class="font-bold text-ocean-700 dark:text-ocean-300">Added to your Trip Plan — <a data-trip-plan-return-focus :href="loginUrl" class="underline">sign in to view it</a>.</p>

@@ -161,7 +161,7 @@ class AdminPackageController extends Controller
             Log::warning('Package embedding generation skipped: '.$e->getMessage());
         }
 
-        return redirect()->route('admin.packages.index')->with('success', "Tour package '{$validated['name']}' created successfully with AI vector embedding!");
+        return redirect()->route('admin.packages.index')->with('success', "Tour package '{$validated['name']}' created.");
     }
 
     /**
@@ -266,7 +266,7 @@ class AdminPackageController extends Controller
             Log::warning('Package embedding re-generation skipped: '.$e->getMessage());
         }
 
-        return redirect()->route('admin.packages.index')->with('success', "Tour package '{$package->name}' updated successfully with fresh AI vector embedding!");
+        return redirect()->route('admin.packages.index')->with('success', "Tour package '{$package->name}' updated.");
     }
 
     /**
